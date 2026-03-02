@@ -17,7 +17,6 @@ def fetch_and_save_doctors():
     url = f"{base_url}?show={show}&page={page}"
     response = requests.request("GET", url, headers=headers, data=payload)
     data = response.json()
-    # If the API returns a dict with a 'data' key, adjust here
     doctors = data.get('data') if isinstance(data, dict) and 'data' in data else data
     if not doctors or (isinstance(doctors, list) and len(doctors) == 0):
       break

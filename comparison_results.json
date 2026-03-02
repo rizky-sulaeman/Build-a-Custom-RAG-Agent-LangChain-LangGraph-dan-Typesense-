@@ -1,0 +1,1012 @@
+{
+  "config": {
+    "k": 5,
+    "collections": [
+      "hospitals",
+      "faqs",
+      "doctors"
+    ]
+  },
+  "aggregate": {
+    "hospitals": {
+      "text": {
+        "hit_rate": 100.0,
+        "avg_precision": 0.81,
+        "avg_recall": 1.0
+      },
+      "vector": {
+        "hit_rate": 100.0,
+        "avg_precision": 0.42,
+        "avg_recall": 0.975
+      },
+      "hybrid": {
+        "hit_rate": 100.0,
+        "avg_precision": 0.44,
+        "avg_recall": 1.0
+      }
+    },
+    "faqs": {
+      "text": {
+        "hit_rate": 80.0,
+        "avg_precision": 0.51,
+        "avg_recall": 0.55
+      },
+      "vector": {
+        "hit_rate": null,
+        "avg_precision": null,
+        "avg_recall": null
+      },
+      "hybrid": {
+        "hit_rate": null,
+        "avg_precision": null,
+        "avg_recall": null
+      }
+    },
+    "doctors": {
+      "text": {
+        "hit_rate": 0.0,
+        "avg_precision": 0.0,
+        "avg_recall": 0.0
+      },
+      "vector": {
+        "hit_rate": 0.0,
+        "avg_precision": 0.0,
+        "avg_recall": 0.0
+      },
+      "hybrid": {
+        "hit_rate": 0.0,
+        "avg_precision": 0.0,
+        "avg_recall": 0.0
+      }
+    }
+  },
+  "details": {
+    "hospitals": [
+      {
+        "query": "Siloam Hospitals Denpasar",
+        "note": "Nama RS persis, harus muncul di top-K",
+        "modes": {
+          "text": {
+            "ids": [
+              "17"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "17",
+              "30",
+              "40",
+              "23",
+              "20"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "17",
+              "40",
+              "30",
+              "23",
+              "20"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "BIMC Kuta",
+        "note": "Nama RS exact match",
+        "modes": {
+          "text": {
+            "ids": [
+              "1",
+              "2"
+            ],
+            "metrics": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "1",
+              "2",
+              "17",
+              "16",
+              "12"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "1",
+              "2",
+              "17",
+              "16",
+              "12"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Rumah sakit di Bali",
+        "note": "3 RS di Provinsi Bali",
+        "modes": {
+          "text": {
+            "ids": [
+              "17",
+              "2",
+              "1",
+              "41",
+              "40"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "17",
+              "2",
+              "1",
+              "15",
+              "23"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "17",
+              "2",
+              "1",
+              "41",
+              "40"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Rumah sakit di Jakarta Selatan",
+        "note": "4 RS di Jakarta Selatan",
+        "modes": {
+          "text": {
+            "ids": [
+              "39",
+              "28",
+              "9",
+              "3",
+              "18"
+            ],
+            "metrics": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "28",
+              "39",
+              "3",
+              "9",
+              "20"
+            ],
+            "metrics": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "39",
+              "28",
+              "9",
+              "3",
+              "18"
+            ],
+            "metrics": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Rumah sakit di Kalimantan",
+        "note": "3 RS di Kalimantan (Timur, Selatan, Tengah)",
+        "modes": {
+          "text": {
+            "ids": [
+              "33",
+              "12",
+              "10",
+              "41",
+              "40"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "12",
+              "33",
+              "10",
+              "16",
+              "17"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "33",
+              "12",
+              "10",
+              "41",
+              "40"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "MRCCC",
+        "note": "Alias dari MRCCC Siloam Hospitals Semanggi",
+        "modes": {
+          "text": {
+            "ids": [
+              "3"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "3",
+              "27",
+              "28",
+              "6",
+              "33"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "3",
+              "33",
+              "28",
+              "27",
+              "6"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Cari rumah sakit Siloam yang ada di Sulawesi",
+        "note": "4 RS di Sulawesi",
+        "modes": {
+          "text": {
+            "ids": [
+              "32",
+              "29",
+              "27",
+              "16"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "16",
+              "29",
+              "27",
+              "31",
+              "8"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 0.75,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "32",
+              "29",
+              "16",
+              "27",
+              "31"
+            ],
+            "metrics": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Siloam di Bekasi",
+        "note": "3 RS area Bekasi",
+        "modes": {
+          "text": {
+            "ids": [
+              "14",
+              "13",
+              "37",
+              "24",
+              "41"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "14",
+              "13",
+              "24",
+              "37",
+              "20"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "14",
+              "13",
+              "37",
+              "24",
+              "41"
+            ],
+            "metrics": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Silom Hosptal Yogyakarta",
+        "note": "Typo, tetap harus menemukan RS Yogyakarta",
+        "modes": {
+          "text": {
+            "ids": [
+              "40"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "40",
+              "30",
+              "39",
+              "17",
+              "12"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "40",
+              "39",
+              "30",
+              "17",
+              "12"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Rumah Sakit Putera Bahagia",
+        "note": "Nama alternatif (Hospital_2)",
+        "modes": {
+          "text": {
+            "ids": [
+              "35"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "vector": {
+            "ids": [
+              "35",
+              "15",
+              "33",
+              "16",
+              "14"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          },
+          "hybrid": {
+            "ids": [
+              "35",
+              "33",
+              "15",
+              "16",
+              "14"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "query": "Lokasi Rumah Sakit Siloam",
+        "note": "Pertanyaan tentang lokasi RS Siloam",
+        "modes": {
+          "text": {
+            "ids": [
+              "800",
+              "313",
+              "1",
+              "897",
+              "583"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 0.5,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Jenis kamar rawat inap",
+        "note": "Pertanyaan tentang tipe kamar",
+        "modes": {
+          "text": {
+            "ids": [
+              "802",
+              "443",
+              "423",
+              "302",
+              "160"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 0.5,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Cara mendaftar MCU",
+        "note": "Pertanyaan tentang pendaftaran Medical Check Up",
+        "modes": {
+          "text": {
+            "ids": [
+              "30",
+              "188"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "BPJS Kesehatan di Siloam",
+        "note": "Pertanyaan tentang layanan BPJS",
+        "modes": {
+          "text": {
+            "ids": [
+              "701"
+            ],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "Siapa CEO Siloam Hospitals",
+        "note": "Pertanyaan tentang CEO",
+        "modes": {
+          "text": {
+            "ids": [
+              "284",
+              "128",
+              "424",
+              "444"
+            ],
+            "metrics": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Cara download aplikasi MySiloam",
+        "note": "Pertanyaan tentang download MySiloam",
+        "modes": {
+          "text": {
+            "ids": [
+              "47"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Bagaimana cara kerja mesin waktu",
+        "note": "Pertanyaan di luar konteks → tolak",
+        "modes": {
+          "text": {
+            "ids": [
+              "144"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Layanan Siloam at Home",
+        "note": "Pertanyaan tentang homecare Siloam",
+        "modes": {
+          "text": {
+            "ids": [
+              "564",
+              "501",
+              "451",
+              "197",
+              "39"
+            ],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "Metode pembayaran di Siloam",
+        "note": "Pertanyaan tentang pembayaran",
+        "modes": {
+          "text": {
+            "ids": [
+              "1071",
+              "1031",
+              "537",
+              "437",
+              "6"
+            ],
+            "metrics": {
+              "precision": 0.2,
+              "recall": 0.5,
+              "hit": 1
+            }
+          }
+        }
+      },
+      {
+        "query": "Visi dan misi Siloam Hospitals",
+        "note": "Pertanyaan tentang visi misi",
+        "modes": {
+          "text": {
+            "ids": [
+              "290",
+              "134"
+            ],
+            "metrics": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "hit": 1
+            }
+          }
+        }
+      }
+    ],
+    "doctors": [
+      {
+        "query": "dokter spesialis jantung",
+        "note": "Harus menampilkan dokter kardiologi",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter anak",
+        "note": "Harus menampilkan dokter spesialis anak",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter kulit",
+        "note": "Harus menampilkan dokter dermatologi",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter mata",
+        "note": "Harus menampilkan dokter oftalmologi",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter saraf",
+        "note": "Harus menampilkan dokter neurologi",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter gigi",
+        "note": "Harus menampilkan dokter gigi",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter bedah",
+        "note": "Harus menampilkan dokter bedah",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter paru",
+        "note": "Harus menampilkan dokter paru",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter THT",
+        "note": "Harus menampilkan dokter THT",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      },
+      {
+        "query": "dokter kandungan",
+        "note": "Harus menampilkan dokter obgyn",
+        "modes": {
+          "text": {
+            "ids": [],
+            "metrics": {
+              "precision": 0,
+              "recall": 0,
+              "hit": 0
+            }
+          },
+          "vector": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          },
+          "hybrid": {
+            "ids": [],
+            "metrics": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "hit": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

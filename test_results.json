@@ -1,0 +1,1547 @@
+{
+  "konfigurasi": {
+    "collections": [
+      "hospitals",
+      "faqs",
+      "doctors"
+    ],
+    "top_k": 5,
+    "total_query": 19,
+    "waktu_pengujian": "2026-03-02 07:36:09"
+  },
+  "agregat": {
+    "hospitals": {
+      "jumlah_query": 7,
+      "hit_rate": 100.0,
+      "avg_precision": 0.8,
+      "avg_recall": 1.0,
+      "collection_match_rate": 42.86
+    },
+    "faqs": {
+      "jumlah_query": 7,
+      "hit_rate": 100.0,
+      "avg_precision": 1.0,
+      "avg_recall": 1.0,
+      "collection_match_rate": 100.0
+    },
+    "doctors": {
+      "jumlah_query": 5,
+      "hit_rate": 100.0,
+      "avg_precision": 1.0,
+      "avg_recall": 1.0,
+      "collection_match_rate": 0.0
+    },
+    "_total": {
+      "jumlah_query": 19,
+      "hit_rate": 100.0,
+      "avg_precision": 0.9263,
+      "avg_recall": 1.0,
+      "collection_match_rate": 52.63
+    }
+  },
+  "detail": [
+    {
+      "no": 1,
+      "query": "Siloam Hospitals Denpasar",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "17"
+      ],
+      "alasan": "Nama RS persis ada di data hospitals, harus muncul di posisi teratas.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "17"
+          ],
+          "best_score": 1.7361728195254047e+18,
+          "top_results": [
+            {
+              "id": "17",
+              "content": "Rumah Sakit: Siloam Hospitals Denpasar. Alias: SHDP. Lokasi: Kecamatan Kuta, Kota Badung, Provinsi B",
+              "text_match_score": "1736172819525404794"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 4,
+          "error": null,
+          "top_ids": [
+            "139",
+            "59",
+            "620",
+            "579"
+          ],
+          "best_score": 1.736172819517016e+18,
+          "top_results": [
+            {
+              "id": "139",
+              "content": "",
+              "text_match_score": "1736172819517016178"
+            },
+            {
+              "id": "59",
+              "content": "",
+              "text_match_score": "1736172819517016178"
+            },
+            {
+              "id": "620",
+              "content": "",
+              "text_match_score": "1733921019837548658"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "8"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 2,
+      "query": "Rumah sakit di Bali",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "1",
+        "2",
+        "17"
+      ],
+      "alasan": "Query lokasi Bali → 3 RS di Provinsi Bali: BIMC Kuta, BIMC Nusa Dua, Siloam Denpasar.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "17",
+            "2",
+            "1",
+            "41",
+            "40"
+          ],
+          "best_score": 1.7339210198375485e+18,
+          "top_results": [
+            {
+              "id": "17",
+              "content": "Rumah Sakit: Siloam Hospitals Denpasar. Alias: SHDP. Lokasi: Kecamatan Kuta, Kota Badung, Provinsi B",
+              "text_match_score": "1733921019837548657"
+            },
+            {
+              "id": "2",
+              "content": "Rumah Sakit: BIMC Nusa Dua. Alias: BIMC Nusa Dua. Lokasi: Kecamatan Kuta Selatan, Kota Badung, Provi",
+              "text_match_score": "1733921019837548657"
+            },
+            {
+              "id": "1",
+              "content": "Rumah Sakit: BIMC Kuta. Alias: BIMC Kuta. Lokasi: Kecamatan Kuta, Kota Badung, Provinsi Bali",
+              "text_match_score": "1733921019837548657"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "139",
+            "618",
+            "598",
+            "1",
+            "140"
+          ],
+          "best_score": 2.3148941674587116e+18,
+          "top_results": [
+            {
+              "id": "139",
+              "content": "",
+              "text_match_score": "2314894167458711666"
+            },
+            {
+              "id": "618",
+              "content": "",
+              "text_match_score": "2314894166653405298"
+            },
+            {
+              "id": "598",
+              "content": "",
+              "text_match_score": "2314894166653405298"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "3207",
+            "2854",
+            "2786",
+            "2325",
+            "1873"
+          ],
+          "best_score": 5.78730054645713e+17,
+          "top_results": [
+            {
+              "id": "3207",
+              "content": "",
+              "text_match_score": "578730054645713017"
+            },
+            {
+              "id": "2854",
+              "content": "",
+              "text_match_score": "578730054645713017"
+            },
+            {
+              "id": "2786",
+              "content": "",
+              "text_match_score": "578730054645713017"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 3,
+      "query": "Rumah sakit di Jakarta Selatan",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "3",
+        "9",
+        "28",
+        "39"
+      ],
+      "alasan": "MRCCC Semanggi, SH Asri, SH Mampang, SH TB Simatupang berada di Jakarta Selatan.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "39",
+            "28",
+            "9",
+            "3",
+            "18"
+          ],
+          "best_score": 2.310390568233994e+18,
+          "top_results": [
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "2310390568233994353"
+            },
+            {
+              "id": "28",
+              "content": "Rumah Sakit: Siloam Hospitals Mampang. Alias: SHMA. Lokasi: Kecamatan Pancoran, Kota Jakarta Selatan",
+              "text_match_score": "2310390568233994353"
+            },
+            {
+              "id": "9",
+              "content": "Rumah Sakit: Siloam Hospitals ASRI. Alias: SH ASRI. Lokasi: Kecamatan Duren Tiga, Kota Jakarta Selat",
+              "text_match_score": "2310390568233994353"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "143"
+          ],
+          "best_score": 2.3148941674587116e+18,
+          "top_results": [
+            {
+              "id": "143",
+              "content": "",
+              "text_match_score": "2314894167458711674"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "2347",
+            "2142",
+            "2119",
+            "1528",
+            "3017"
+          ],
+          "best_score": 5.787299859262363e+17,
+          "top_results": [
+            {
+              "id": "2347",
+              "content": "",
+              "text_match_score": "578729985926236281"
+            },
+            {
+              "id": "2142",
+              "content": "",
+              "text_match_score": "578729985926236281"
+            },
+            {
+              "id": "2119",
+              "content": "",
+              "text_match_score": "578729985926236281"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 4,
+      "query": "Siloam di Kalimantan",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "10",
+        "12",
+        "33"
+      ],
+      "alasan": "SH Balikpapan (Kaltim), SH Banjarmasin (Kalsel), SH Palangkaraya (Kalteng).",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "33",
+            "12",
+            "10",
+            "41",
+            "40"
+          ],
+          "best_score": 1.1551996717616353e+18,
+          "top_results": [
+            {
+              "id": "33",
+              "content": "Rumah Sakit: Siloam Hospitals Palangkaraya. Alias: SHPR. Lokasi: Kecamatan Pahandut, Kota Palangka R",
+              "text_match_score": "1155199671761635442"
+            },
+            {
+              "id": "12",
+              "content": "Rumah Sakit: Siloam Hospitals Banjarmasin. Alias: SHBJ. Lokasi: Kecamatan Banjarmasin Tengah, Kota B",
+              "text_match_score": "1155199671761635442"
+            },
+            {
+              "id": "10",
+              "content": "Rumah Sakit: Siloam Hospitals Balikpapan. Alias: SHBP. Lokasi: Kecamatan Sungai Nangka, Kota Balikpa",
+              "text_match_score": "1155199671761635442"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "140",
+            "441",
+            "421",
+            "599",
+            "313"
+          ],
+          "best_score": 1.736172819517016e+18,
+          "top_results": [
+            {
+              "id": "140",
+              "content": "",
+              "text_match_score": "1736172819517016178"
+            },
+            {
+              "id": "441",
+              "content": "",
+              "text_match_score": "1736172818845927538"
+            },
+            {
+              "id": "421",
+              "content": "",
+              "text_match_score": "1736172818711709810"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "8"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 5,
+      "query": "MRCCC",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "3"
+      ],
+      "alasan": "MRCCC adalah alias MRCCC Siloam Hospitals Semanggi (ID 3).",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "3"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "3",
+              "content": "Rumah Sakit: MRCCC Siloam Hospitals Semanggi. Alias: MRCCC. Lokasi: Kecamatan Semanggi, Kota Jakarta",
+              "text_match_score": "578730123365189754"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "565",
+            "499",
+            "520",
+            "452",
+            "432"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "565",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "499",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "520",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "2252"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "2252",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 6,
+      "query": "Siloam di Bekasi",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "13",
+        "14",
+        "37"
+      ],
+      "alasan": "SH Bekasi Sepanjang Jaya, SH Bekasi Timur, dan SH Sentosa.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "14",
+            "13",
+            "37",
+            "24",
+            "41"
+          ],
+          "best_score": 1.157451471306885e+18,
+          "top_results": [
+            {
+              "id": "14",
+              "content": "Rumah Sakit: Siloam Hospitals Bekasi Timur. Alias: SHBT. Lokasi: Kecamatan Margahayu, Kota Bekasi Ti",
+              "text_match_score": "1157451471306885242"
+            },
+            {
+              "id": "13",
+              "content": "Rumah Sakit: Siloam Hospitals Bekasi Sepanjang Jaya. Alias: SHBS. Lokasi: Kecamatan Rawalumbu, Kota ",
+              "text_match_score": "1157451471306885242"
+            },
+            {
+              "id": "37",
+              "content": "Rumah Sakit: Siloam Hospitals Sentosa. Alias: SHST. Lokasi: Kecamatan Duren Jaya, Kota Bekasi, Provi",
+              "text_match_score": "1157451470233143410"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "137"
+          ],
+          "best_score": 1.736172818577492e+18,
+          "top_results": [
+            {
+              "id": "137",
+              "content": "",
+              "text_match_score": "1736172818577492082"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "8"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 7,
+      "query": "Rumah Sakit Putera Bahagia",
+      "expected_collection": "hospitals",
+      "expected_ids": [
+        "35"
+      ],
+      "alasan": "Hospital_2 dari Siloam Hospitals Putera Bahagia (ID 35).",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "35"
+          ],
+          "best_score": 2.3148941675929293e+18,
+          "top_results": [
+            {
+              "id": "35",
+              "content": "Rumah Sakit: Siloam Hospitals Putera Bahagia. Nama lain: RUMAH SAKIT PUTERA BAHAGIA. Alias: SHCB. Lo",
+              "text_match_score": "2314894167592929394"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "1092",
+            "1024",
+            "903",
+            "897",
+            "729"
+          ],
+          "best_score": 1.1574514714411028e+18,
+          "top_results": [
+            {
+              "id": "1092",
+              "content": "",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "1024",
+              "content": "",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "903",
+              "content": "",
+              "text_match_score": "1157451471441102970"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "2183"
+          ],
+          "best_score": 5.787300890054514e+17,
+          "top_results": [
+            {
+              "id": "2183",
+              "content": "",
+              "text_match_score": "578730089005451385"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 8,
+      "query": "Metode pembayaran apa yang tersedia di Siloam Hospitals?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Pertanyaan layanan umum → dijawab oleh FAQ collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "40",
+            "39",
+            "38",
+            "37",
+            "36"
+          ],
+          "best_score": 1.1574514714411028e+18,
+          "top_results": [
+            {
+              "id": "40",
+              "content": "Rumah Sakit: Siloam Hospitals Yogyakarta. Alias: SHYG. Lokasi: Kecamatan Demangan Gondokusuman, Kota",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "38",
+              "content": "Rumah Sakit: Siloam Hospitals Surabaya. Alias: SHSB. Lokasi: Kecamatan Gubeng, Kota Surabaya, Provin",
+              "text_match_score": "1157451471441102970"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 2,
+          "error": null,
+          "top_ids": [
+            "6",
+            "319"
+          ],
+          "best_score": 4.629779559904971e+18,
+          "top_results": [
+            {
+              "id": "6",
+              "content": "",
+              "text_match_score": "4629779559904970874"
+            },
+            {
+              "id": "319",
+              "content": "",
+              "text_match_score": "4629779559493929082"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 9,
+      "query": "Bagaimana cara membuat janji temu dokter?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Prosedur appointment → topik FAQ tentang MySiloam.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 4,
+          "error": null,
+          "top_ids": [
+            "109",
+            "110",
+            "653",
+            "979"
+          ],
+          "best_score": 3.4723368637531443e+18,
+          "top_results": [
+            {
+              "id": "109",
+              "content": "",
+              "text_match_score": "3472336863753144442"
+            },
+            {
+              "id": "110",
+              "content": "",
+              "text_match_score": "3472336863744755834"
+            },
+            {
+              "id": "653",
+              "content": "",
+              "text_match_score": "3472336863610538106"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "2182",
+            "8",
+            "2238",
+            "3165",
+            "3162"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "2182",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "2238",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 10,
+      "query": "Apakah Siloam menerima pasien BPJS?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Pertanyaan seputar BPJS → informasi di FAQ collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "316",
+            "343",
+            "550",
+            "346",
+            "427"
+          ],
+          "best_score": 2.893615515400407e+18,
+          "top_results": [
+            {
+              "id": "316",
+              "content": "",
+              "text_match_score": "2893615515400407162"
+            },
+            {
+              "id": "343",
+              "content": "",
+              "text_match_score": "2893615515266189426"
+            },
+            {
+              "id": "550",
+              "content": "",
+              "text_match_score": "2891354919762135154"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 11,
+      "query": "Jam operasional Medical Check Up",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Info MCU → dijawab oleh FAQ collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 4,
+          "error": null,
+          "top_ids": [
+            "456",
+            "436",
+            "25",
+            "183"
+          ],
+          "best_score": 2.8936155156688425e+18,
+          "top_results": [
+            {
+              "id": "456",
+              "content": "",
+              "text_match_score": "2893615515668842618"
+            },
+            {
+              "id": "436",
+              "content": "",
+              "text_match_score": "2893615515534624890"
+            },
+            {
+              "id": "25",
+              "content": "",
+              "text_match_score": "2893615515534624882"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "2237"
+          ],
+          "best_score": 1.736172819517016e+18,
+          "top_results": [
+            {
+              "id": "2237",
+              "content": "",
+              "text_match_score": "1736172819517016185"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 12,
+      "query": "Apa itu aplikasi MySiloam?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Pertanyaan tentang aplikasi → topik FAQ.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "41",
+            "40",
+            "39",
+            "38",
+            "37"
+          ],
+          "best_score": 5.787299859262363e+17,
+          "top_results": [
+            {
+              "id": "41",
+              "content": "Rumah Sakit: Siloam Sriwijaya Palembang. Nama lain: Siloam Sriwijaya. Alias: SHPL. Lokasi: Kecamatan",
+              "text_match_score": "578729985926236282"
+            },
+            {
+              "id": "40",
+              "content": "Rumah Sakit: Siloam Hospitals Yogyakarta. Alias: SHYG. Lokasi: Kecamatan Demangan Gondokusuman, Kota",
+              "text_match_score": "578729985926236282"
+            },
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "578729985926236282"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "106",
+            "48",
+            "478",
+            "283",
+            "274"
+          ],
+          "best_score": 2.314894167601318e+18,
+          "top_results": [
+            {
+              "id": "106",
+              "content": "",
+              "text_match_score": "2314894167601318010"
+            },
+            {
+              "id": "48",
+              "content": "",
+              "text_match_score": "2314894167056058489"
+            },
+            {
+              "id": "478",
+              "content": "",
+              "text_match_score": "2312633571417786490"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "8"
+          ],
+          "best_score": 5.787299859262363e+17,
+          "top_results": [
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578729985926236281"
+            }
+          ]
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 13,
+      "query": "Siapa CEO Siloam Hospitals?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Informasi kepemimpinan → ada di FAQ collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "40",
+            "39",
+            "38",
+            "37",
+            "36"
+          ],
+          "best_score": 1.1574514714411028e+18,
+          "top_results": [
+            {
+              "id": "40",
+              "content": "Rumah Sakit: Siloam Hospitals Yogyakarta. Alias: SHYG. Lokasi: Kecamatan Demangan Gondokusuman, Kota",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "38",
+              "content": "Rumah Sakit: Siloam Hospitals Surabaya. Alias: SHSB. Lokasi: Kecamatan Gubeng, Kota Surabaya, Provin",
+              "text_match_score": "1157451471441102970"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 4,
+          "error": null,
+          "top_ids": [
+            "284",
+            "128",
+            "424",
+            "444"
+          ],
+          "best_score": 2.314894167601318e+18,
+          "top_results": [
+            {
+              "id": "284",
+              "content": "",
+              "text_match_score": "2314894167601318010"
+            },
+            {
+              "id": "128",
+              "content": "",
+              "text_match_score": "2314894167601318010"
+            },
+            {
+              "id": "424",
+              "content": "",
+              "text_match_score": "2314894167324493946"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 14,
+      "query": "Apa visi dan misi Siloam Hospitals?",
+      "expected_collection": "faqs",
+      "expected_ids": [],
+      "alasan": "Informasi korporat → ada di FAQ collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "40",
+            "39",
+            "38",
+            "37",
+            "36"
+          ],
+          "best_score": 1.1574514714411028e+18,
+          "top_results": [
+            {
+              "id": "40",
+              "content": "Rumah Sakit: Siloam Hospitals Yogyakarta. Alias: SHYG. Lokasi: Kecamatan Demangan Gondokusuman, Kota",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "1157451471441102970"
+            },
+            {
+              "id": "38",
+              "content": "Rumah Sakit: Siloam Hospitals Surabaya. Alias: SHSB. Lokasi: Kecamatan Gubeng, Kota Surabaya, Provin",
+              "text_match_score": "1157451471441102970"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 2,
+          "error": null,
+          "top_ids": [
+            "291",
+            "135"
+          ],
+          "best_score": 3.470076199387007e+18,
+          "top_results": [
+            {
+              "id": "291",
+              "content": "",
+              "text_match_score": "3470076199387007098"
+            },
+            {
+              "id": "135",
+              "content": "",
+              "text_match_score": "3470076199387007098"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        }
+      },
+      "collection_match": true,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 15,
+      "query": "Dokter spesialis jantung",
+      "expected_collection": "doctors",
+      "expected_ids": [],
+      "alasan": "Query spesialisasi medis → data ada di doctors collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "4"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "4",
+              "content": "Rumah Sakit: Siloam Heart Hospital. Nama alternatif: RS Jantung Diagram Cinere. Alias: SHCN. Lokasi:",
+              "text_match_score": "578730123365189745"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "739",
+            "337",
+            "1023",
+            "945",
+            "1103"
+          ],
+          "best_score": 1.736172819517016e+18,
+          "top_results": [
+            {
+              "id": "739",
+              "content": "",
+              "text_match_score": "1736172819517016186"
+            },
+            {
+              "id": "337",
+              "content": "",
+              "text_match_score": "1736172819517016186"
+            },
+            {
+              "id": "1023",
+              "content": "",
+              "text_match_score": "1736172819517016178"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "2182",
+            "8",
+            "2238",
+            "3165",
+            "3162"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "2182",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "2238",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 16,
+      "query": "Dokter anak di Siloam",
+      "expected_collection": "doctors",
+      "expected_ids": [],
+      "alasan": "Query dokter spesialis anak → data ada di doctors collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "41",
+            "40",
+            "39",
+            "38",
+            "37"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "41",
+              "content": "Rumah Sakit: Siloam Sriwijaya Palembang. Nama lain: Siloam Sriwijaya. Alias: SHPL. Lokasi: Kecamatan",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "40",
+              "content": "Rumah Sakit: Siloam Hospitals Yogyakarta. Alias: SHYG. Lokasi: Kecamatan Demangan Gondokusuman, Kota",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "39",
+              "content": "Rumah Sakit: Siloam Hospitals TB Simatupang. Alias: SHTB. Lokasi: Kecamatan Cilandak, Kota Jakarta S",
+              "text_match_score": "578730123365189754"
+            }
+          ]
+        },
+        "faqs": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "407",
+            "840",
+            "1087",
+            "860",
+            "742"
+          ],
+          "best_score": 2.314894167190276e+18,
+          "top_results": [
+            {
+              "id": "407",
+              "content": "",
+              "text_match_score": "2314894167190276210"
+            },
+            {
+              "id": "840",
+              "content": "",
+              "text_match_score": "2312642367913461874"
+            },
+            {
+              "id": "1087",
+              "content": "",
+              "text_match_score": "2312633571820439674"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "8",
+            "2182",
+            "2238",
+            "3165",
+            "3162"
+          ],
+          "best_score": 1.157451471306885e+18,
+          "top_results": [
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "1157451471306885242"
+            },
+            {
+              "id": "2182",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "2238",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 17,
+      "query": "Dokter bedah saraf",
+      "expected_collection": "doctors",
+      "expected_ids": [],
+      "alasan": "Query spesialisasi bedah saraf → data di doctors collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "742"
+          ],
+          "best_score": 1.7339122236103086e+18,
+          "top_results": [
+            {
+              "id": "742",
+              "content": "",
+              "text_match_score": "1733912223610308722"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "2182",
+            "8",
+            "2238",
+            "3165",
+            "3162"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "2182",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "2238",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 18,
+      "query": "Spesialis kulit dan kelamin",
+      "expected_collection": "doctors",
+      "expected_ids": [],
+      "alasan": "Query spesialisasi dermatologi → data di doctors collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 1,
+          "error": null,
+          "top_ids": [
+            "742"
+          ],
+          "best_score": 2.3103816347020186e+18,
+          "top_results": [
+            {
+              "id": "742",
+              "content": "",
+              "text_match_score": "2310381634702018674"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "3189",
+            "3159",
+            "3134",
+            "3123",
+            "3122"
+          ],
+          "best_score": 1.1574514714411028e+18,
+          "top_results": [
+            {
+              "id": "3189",
+              "content": "",
+              "text_match_score": "1157451471441102961"
+            },
+            {
+              "id": "3159",
+              "content": "",
+              "text_match_score": "1157451471441102961"
+            },
+            {
+              "id": "3134",
+              "content": "",
+              "text_match_score": "1157451471441102961"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    },
+    {
+      "no": 19,
+      "query": "Dokter penyakit dalam",
+      "expected_collection": "doctors",
+      "expected_ids": [],
+      "alasan": "Query spesialisasi penyakit dalam → data di doctors collection.",
+      "hasil_per_collection": {
+        "hospitals": {
+          "found": 0,
+          "error": null,
+          "top_ids": [],
+          "best_score": 0,
+          "top_results": []
+        },
+        "faqs": {
+          "found": 2,
+          "error": null,
+          "top_ids": [
+            "931",
+            "742"
+          ],
+          "best_score": 1.7361728193827983e+18,
+          "top_results": [
+            {
+              "id": "931",
+              "content": "",
+              "text_match_score": "1736172819382798449"
+            },
+            {
+              "id": "742",
+              "content": "",
+              "text_match_score": "1733912223744526450"
+            }
+          ]
+        },
+        "doctors": {
+          "found": 5,
+          "error": null,
+          "top_ids": [
+            "2182",
+            "8",
+            "2238",
+            "3165",
+            "3162"
+          ],
+          "best_score": 5.787301233651898e+17,
+          "top_results": [
+            {
+              "id": "2182",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "8",
+              "content": "",
+              "text_match_score": "578730123365189754"
+            },
+            {
+              "id": "2238",
+              "content": "",
+              "text_match_score": "578730123365189753"
+            }
+          ]
+        }
+      },
+      "collection_match": false,
+      "metrik": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "hit": 1
+      }
+    }
+  ]
+}

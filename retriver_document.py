@@ -2,7 +2,7 @@ from retriever import TypesenseRetriever, simplify_hits
 
 retriever = TypesenseRetriever(collection_name="chunks", k=5)
 
-query = "siloam"
+query = "Bali"
 
 # text search
 hits_text = simplify_hits(retriever.search(query, mode="text"))

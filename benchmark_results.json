@@ -1,0 +1,796 @@
+{
+  "config": {
+    "col": "hospitals",
+    "k": 5,
+    "runs": 3,
+    "alpha": 0.8,
+    "model": "hf.co/rizkysulaeman/Embedding-Gemma-300m-Healthcare:F16"
+  },
+  "aggregate": {
+    "text": {
+      "avg_srv": 1.11,
+      "med_srv": 1.5,
+      "avg_cli": 4.14
+    },
+    "vector": {
+      "avg_srv": 2.08,
+      "med_srv": 2.0,
+      "avg_cli": 51.27
+    },
+    "hybrid": {
+      "avg_srv": 2.27,
+      "med_srv": 2.15,
+      "avg_cli": 50.89
+    }
+  },
+  "details": [
+    {
+      "id": 1,
+      "query": "Siloam Hospitals Denpasar",
+      "embed_ms": 295.4,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "client_ms": {
+            "avg": 2.9
+          },
+          "found": 1,
+          "hits": 1,
+          "ids": [
+            "17"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 51.3
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "17",
+            "30",
+            "40",
+            "23",
+            "20"
+          ],
+          "avg_vdist": 0.303496
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2.3,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 50.1
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "17",
+            "30",
+            "40",
+            "23",
+            "20"
+          ],
+          "avg_vdist": 0.303496
+        }
+      }
+    },
+    {
+      "id": 2,
+      "query": "BIMC Kuta",
+      "embed_ms": 256.3,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 1,
+            "min": 1,
+            "max": 1
+          },
+          "client_ms": {
+            "avg": 4.1
+          },
+          "found": 2,
+          "hits": 2,
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2.7,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 56.5
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "1",
+            "2",
+            "17",
+            "16",
+            "12"
+          ],
+          "avg_vdist": 0.435593
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 56.6
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "1",
+            "2",
+            "17",
+            "16",
+            "12"
+          ],
+          "avg_vdist": 0.435593
+        }
+      }
+    },
+    {
+      "id": 3,
+      "query": "Rumah sakit di Bali",
+      "embed_ms": 294.0,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 7.0
+          },
+          "found": 41,
+          "hits": 5,
+          "ids": [
+            "17",
+            "2",
+            "1",
+            "41",
+            "40"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2.3,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 54.6
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "17",
+            "2",
+            "1",
+            "15",
+            "23"
+          ],
+          "avg_vdist": 0.271797
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2.3,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 50.2
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "17",
+            "2",
+            "1",
+            "15",
+            "23"
+          ],
+          "avg_vdist": 0.271797
+        }
+      }
+    },
+    {
+      "id": 4,
+      "query": "Rumah sakit di Jakarta Selatan",
+      "embed_ms": 297.0,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 5.1
+          },
+          "found": 41,
+          "hits": 5,
+          "ids": [
+            "39",
+            "28",
+            "9",
+            "3",
+            "18"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 52.0
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "28",
+            "39",
+            "3",
+            "9",
+            "20"
+          ],
+          "avg_vdist": 0.231827
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.2
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "28",
+            "39",
+            "3",
+            "9",
+            "20"
+          ],
+          "avg_vdist": 0.231827
+        }
+      }
+    },
+    {
+      "id": 5,
+      "query": "Rumah sakit di Kalimantan",
+      "embed_ms": 317.4,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 4.9
+          },
+          "found": 41,
+          "hits": 5,
+          "ids": [
+            "33",
+            "12",
+            "10",
+            "41",
+            "40"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 48.8
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "12",
+            "33",
+            "10",
+            "16",
+            "17"
+          ],
+          "avg_vdist": 0.285322
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2.7,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 50.5
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "12",
+            "33",
+            "10",
+            "16",
+            "17"
+          ],
+          "avg_vdist": 0.285322
+        }
+      }
+    },
+    {
+      "id": 6,
+      "query": "MRCCC",
+      "embed_ms": 238.7,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 0.3,
+            "min": 0,
+            "max": 1
+          },
+          "client_ms": {
+            "avg": 3.3
+          },
+          "found": 1,
+          "hits": 1,
+          "ids": [
+            "3"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 49.6
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "3",
+            "27",
+            "28",
+            "6",
+            "33"
+          ],
+          "avg_vdist": 0.531294
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.3
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "3",
+            "27",
+            "28",
+            "6",
+            "33"
+          ],
+          "avg_vdist": 0.531294
+        }
+      }
+    },
+    {
+      "id": 7,
+      "query": "SHBP",
+      "embed_ms": 255.1,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "client_ms": {
+            "avg": 2.6
+          },
+          "found": 1,
+          "hits": 1,
+          "ids": [
+            "10"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 51.7
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "10",
+            "15",
+            "38",
+            "16",
+            "17"
+          ],
+          "avg_vdist": 0.453184
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.1
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "10",
+            "15",
+            "38",
+            "16",
+            "17"
+          ],
+          "avg_vdist": 0.453184
+        }
+      }
+    },
+    {
+      "id": 8,
+      "query": "Cari rumah sakit Siloam yang ada di Sulawesi",
+      "embed_ms": 489.8,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 4.6
+          },
+          "found": 4,
+          "hits": 4,
+          "ids": [
+            "32",
+            "29",
+            "27",
+            "16"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 48.8
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "16",
+            "29",
+            "27",
+            "31",
+            "8"
+          ],
+          "avg_vdist": 0.245628
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2.3,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 50.3
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "16",
+            "29",
+            "27",
+            "31",
+            "8"
+          ],
+          "avg_vdist": 0.245628
+        }
+      }
+    },
+    {
+      "id": 9,
+      "query": "Siloam paling timur di Indonesia",
+      "embed_ms": 282.8,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 4.9
+          },
+          "found": 38,
+          "hits": 5,
+          "ids": [
+            "14",
+            "38",
+            "23",
+            "22",
+            "19"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.4
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "14",
+            "6",
+            "23",
+            "22",
+            "16"
+          ],
+          "avg_vdist": 0.409489
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 3.3,
+            "min": 3,
+            "max": 4
+          },
+          "client_ms": {
+            "avg": 51.4
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "14",
+            "6",
+            "23",
+            "22",
+            "16"
+          ],
+          "avg_vdist": 0.409489
+        }
+      }
+    },
+    {
+      "id": 10,
+      "query": "Siloam di Bekasi",
+      "embed_ms": 236.4,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 4.8
+          },
+          "found": 38,
+          "hits": 5,
+          "ids": [
+            "14",
+            "13",
+            "37",
+            "24",
+            "41"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 51.5
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "14",
+            "13",
+            "24",
+            "37",
+            "20"
+          ],
+          "avg_vdist": 0.377353
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.4
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "14",
+            "13",
+            "24",
+            "37",
+            "20"
+          ],
+          "avg_vdist": 0.377353
+        }
+      }
+    },
+    {
+      "id": 11,
+      "query": "Silom Hosptal Yogyakarta",
+      "embed_ms": 441.7,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "client_ms": {
+            "avg": 2.8
+          },
+          "found": 1,
+          "hits": 1,
+          "ids": [
+            "40"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 49.9
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "40",
+            "30",
+            "39",
+            "17",
+            "12"
+          ],
+          "avg_vdist": 0.296167
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2.3,
+            "min": 2,
+            "max": 3
+          },
+          "client_ms": {
+            "avg": 50.3
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "40",
+            "30",
+            "39",
+            "17",
+            "12"
+          ],
+          "avg_vdist": 0.296167
+        }
+      }
+    },
+    {
+      "id": 12,
+      "query": "Rumah Sakit Putera Bahagia",
+      "embed_ms": 331.0,
+      "modes": {
+        "text": {
+          "server_ms": {
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "client_ms": {
+            "avg": 2.7
+          },
+          "found": 1,
+          "hits": 1,
+          "ids": [
+            "35"
+          ]
+        },
+        "vector": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.2
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "35",
+            "15",
+            "33",
+            "16",
+            "14"
+          ],
+          "avg_vdist": 0.291925
+        },
+        "hybrid": {
+          "server_ms": {
+            "avg": 2,
+            "min": 2,
+            "max": 2
+          },
+          "client_ms": {
+            "avg": 50.3
+          },
+          "found": 5,
+          "hits": 5,
+          "ids": [
+            "35",
+            "15",
+            "33",
+            "16",
+            "14"
+          ],
+          "avg_vdist": 0.291925
+        }
+      }
+    }
+  ]
+}

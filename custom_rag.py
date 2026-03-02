@@ -3,7 +3,12 @@ from typing import Literal  # Untuk tipe literal pada return function
 
 from langchain.tools import tool  # Dekorator untuk definisi tool
 from langchain.chat_models import init_chat_model  # Inisialisasi model chat
-from langchain_core.prompts import ChatPromptTemplate  # import ChatPromptTemplate
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage  # Class resmi message LangChain
+from langchain_core.prompts import (
+    ChatPromptTemplate,  # Template prompt chat
+    SystemMessagePromptTemplate,  # Template untuk SystemMessage
+    HumanMessagePromptTemplate,  # Template untuk HumanMessage
+)
 from langgraph.graph import MessagesState, StateGraph, START, END  # Untuk workflow graph
 from langgraph.prebuilt import ToolNode, tools_condition  # Node dan kondisi tool
 from pydantic import BaseModel, Field  # Untuk validasi dan schema output
@@ -34,7 +39,7 @@ Typesense retriever tool (local database search):
 
 #1. Inisialisasi extends: `retrieve_chunks`
 # Nama collection dan jumlah top_k hasil retrieval, bisa diubah via env
-_DEFAULT_COLLECTION = os.getenv("CHUNKS_COLLECTION", "chunks")
+_DEFAULT_COLLECTION = os.getenv("CHUNKS_COLLECTION", "hospitals")
 _DEFAULT_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 
 # Inisialisasi retriever Typesense
@@ -43,8 +48,12 @@ _DEFAULT_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 - k: Jumlah hasil teratas yang ingin diambil dari pencarian. Default 5, bisa diubah lewat environment variable RAG_TOP_K. Parameter ini menentukan berapa banyak hasil
  yang akan dikembalikan oleh retriever untuk setiap query yang diberikan.
 """
+# query_by harus sesuai dengan field di schema collection Typesense.
+# Collection "hospitals" punya field: hospital, alias, address, district, city, province, embed_text, vector, dll.
+# Field "content" TIDAK ADA di schema hospitals — gunakan "embed_text" untuk text/hybrid search.
 _ts_retriever = TypesenseRetriever(
     collection_name=_DEFAULT_COLLECTION,
+    query_by="embed_text",  # Field yang dicari, harus cocok dengan schema collection
     k=_DEFAULT_TOP_K,
 )
 
@@ -62,19 +71,36 @@ retrieve_chunks adalah tool yang digunakan untuk mencari dan mengembalikan poton
 def retrieve_chunks(query: str) -> str:
     """Cari dan kembalikan potongan dokumen lokal dari Typesense."""
     result = _ts_retriever.search(query, mode="hybrid")  # Cari dengan mode hybrid
-    hits = simplify_hits(result)  # Sederhanakan hasil
+    hits = simplify_hits(result)  # Sederhanakan hasil (format terbaru dari retriever.py)
     if not hits:
         return ""  # Kalau tidak ada hasil, return kosong
 
     # Gabungkan konten chunk jadi satu context panjang
     parts = []
     for h in hits:
+        # Ambil skor relevansi sesuai format simplify_hits terbaru
+        # simplify_hits mengembalikan: text_match_score, vector_distance, hybrid_info
+        score_parts = []
+        if h.get("text_match_score") is not None:
+            score_parts.append(f"text_match={h['text_match_score']}")
+        if h.get("vector_distance") is not None:
+            score_parts.append(f"vector_dist={h['vector_distance']}")
+        score_str = ", ".join(score_parts) if score_parts else "n/a"
+
+        # Metadata
         meta = h.get("metadata") or {}
         meta_str = ""
         if meta:
             meta_str = f"\n[metadata]: {meta}"  # Tambahkan metadata jika ada
+
+        # Details (field tambahan dari collection, misal nama, alamat, dsb)
+        details = h.get("details") or {}
+        details_str = ""
+        if details:
+            details_str = f"\n[details]: {details}"
+
         parts.append(
-            f"[chunk_id={h.get('id')} score={h.get('score')}]\n{h.get('content','')}{meta_str}"
+            f"[chunk_id={h.get('id')} {score_str}]\n{h.get('content','')}{meta_str}{details_str}"
         )
 
     return "\n\n---\n\n".join(parts)  # Pisahkan antar chunk
@@ -95,106 +121,112 @@ def generate_query_or_respond(state: MessagesState):
     response = response_model.bind_tools([retriever_tool]).invoke(state["messages"])  # Bind tool dan invoke
     return {"messages": [response]}  # Kembalikan response
 
-# 4. Relevance Check (grade_documents)
-
 # Prompt untuk relevansi context
-"""
-G - Goal (Tujuan): Menentukan apa tujuan akhir dari permintaan. Apa yang ingin dicapai?
-R - Request (Permintaan): Instruksi spesifik atau perintah yang harus dikerjakan oleh AI.
-A - Action (Tindakan): Langkah-langkah atau peran (role) yang harus dilakukan AI. Misalnya, "Bertindaklah sebagai relevance of retrieved context to a user questio".
-D - Details (Detail/Konteks): Informasi latar belakang, batasan, target audiens, atau informasi tambahan lainnya yang diperlukan.
-E - Example (Contoh): Memberikan contoh format atau gaya jawaban yang diinginkan (zero-shot prompting). 
-"""
-"""
-contoh dibawah ini adalah penerapan dari teknik prompting zero-shot prompting dengan menggunakan format GRADE (Goal, Request, Action, Details, Example) dan ChatPromptTemplate
-untuk memberikan instruksi yang jelas kepada model dalam menilai relevansi konteks yang diambil dengan pertanyaan pengguna.
-Karena kita menggunakan `with_structured_output`, kita HAPUS instruksi format JSON di dalam prompt karena model sudah akan mengembalikan output terstruktur otomatis.
-"""
+# Teknik: Zero-shot prompting dengan format GRADE (Goal, Request, Action, Details, Example)
+# Menggunakan `with_structured_output` sehingga tidak perlu instruksi format JSON eksplisit di prompt.
+
+GRADE_SYSTEM_PROMPT = """\
+You are a grader assessing the relevance of a retrieved context to a user question.
+
+Goal (Tujuan): Determine the relevance of the retrieved context to the user's question.
+Request (Permintaan): Evaluate whether the context contains keywords or semantic meaning that can answer the question.
+Action (Tindakan): Act as a strict and objective document grader.
+Details (Detail/Konteks): A document is relevant if any part of it provides information directly related to the question.
+Output: You MUST respond with a valid JSON object. Set 'is_relevant' to true if relevant, or false if not.
+Example output: {{"is_relevant": true}}
+
+Retrieved context:
+{context}"""
+
+GRADE_USER_PROMPT = "{question}"
+
 GRADE_PROMPT = ChatPromptTemplate.from_messages([
-    ("system", 
-     "You are a grader assessing the relevance of a retrieved context to a user question.\n\n"
-     "Goal (Tujuan): Determine the relevance of the retrieved context to the user's question.\n"
-     "Request (Permintaan): Evaluate whether the context contains keywords or semantic meaning that can answer the question.\n"
-     "Action (Tindakan): Act as a strict and objective document grader.\n"
-     "Details (Detail/Konteks): You will be given a 'Retrieved context' and a 'User question'. A document is relevant if any part of it provides information directly related to the question.\n"
-     "Example (Contoh): Provide your output strictly in JSON object format matching the requested schema. Set 'jawaban' to 'yes' if relevant, or 'no' if not."
-    ),
-    ("user", "Retrieved context:\n\n{context}\n\nUser question:\n{question}")
+    SystemMessagePromptTemplate.from_template(GRADE_SYSTEM_PROMPT),  # Instruksi + context
+    HumanMessagePromptTemplate.from_template(GRADE_USER_PROMPT),     # Hanya user question
 ])
 
 
-# Schema output 
-"""
-class dibawah ini adalah definisi schema output menggunakan Pydantic BaseModel untuk hasil grading relevansi.
-- jawaban: Field yang menyatakan relevansi dalam bentuk string, dengan deskripsi bahwa nilainya harus "yes" jika relevan atau "no" jika tidak relevan. 
-- Berkat `with_structured_output`, output respons akan secara konsisten bertipe `GradeDocuments` walau tanpa format instruction eksplisit pada prompt.
-"""
+# Schema output: boolean untuk validasi ketat, tanpa ambiguitas string.
 class GradeDocuments(BaseModel):
-    jawaban: str = Field(
-        description="Relevance: 'yes' if relevant, or 'no' if not relevant"
+    is_relevant: bool = Field(
+        description="True if the retrieved context is relevant to the question, False otherwise."
     )
+
+# Batas maksimum rewrite agar tidak terjadi infinite loop
+MAX_REWRITE_ATTEMPTS = 2
 
 # Node relevansi: menentukan langkah selanjutnya
 def grade_documents(
     state: MessagesState,
 ) -> Literal["generate_answer", "rewrite_question"]:
-    """Menentukan apakah context hasil retrieval relevan dengan pertanyaan."""
-    #ini adalah asumsi dari saya bahwa state["messages"] memiliki struktur di mana pesan pertama (messages[0]) 
-    # adalah pertanyaan pengguna, dan pesan terakhir (messages[-1]) adalah hasil retrieval dari tool `retrieve_chunks`.
+    """Menentukan apakah context hasil retrieval relevan dengan pertanyaan.
+    
+    Jika context kosong atau sudah mencapai batas rewrite, langsung generate answer
+    agar user tetap mendapat respons (walaupun mungkin menjawab "tidak ditemukan").
+    """
     # messages[0] = user question,
     # messages[-1] = ToolMessage dari `retrieve_chunks`
     question = state["messages"][0].content  # Ambil pertanyaan user
     context = state["messages"][-1].content  # Ambil context hasil retrieval
 
-    # Gabung prompt dengan model via struktur `.with_structured_output(PydanticModel)`
-    structured_llm = model_penilai.with_structured_output(GradeDocuments)
+    # Hitung berapa kali rewrite sudah terjadi (cek jumlah HumanMessage setelah pesan pertama)
+    rewrite_count = sum(
+        1 for msg in state["messages"][1:]
+        if isinstance(msg, HumanMessage)
+    )
+
+    # Jika sudah melebihi batas rewrite, paksa generate answer
+    if rewrite_count >= MAX_REWRITE_ATTEMPTS:
+        print(f"[grade_documents] Batas rewrite ({MAX_REWRITE_ATTEMPTS}x) tercapai, langsung generate answer.")
+        return "generate_answer"
+
+    # Jika context kosong, rewrite (tapi tetap dibatasi oleh counter di atas)
+    if not context or not context.strip():
+        print("[grade_documents] Context kosong, mencoba rewrite pertanyaan.")
+        return "rewrite_question"
+
+    # Gunakan method="json_mode" karena model Ollama tidak support native function calling.
+    # json_mode memaksa model mengeluarkan JSON valid, bukan teks biasa.
+    structured_llm = model_penilai.with_structured_output(GradeDocuments, method="json_mode")
     grade_chain = GRADE_PROMPT | structured_llm
     
     response = grade_chain.invoke({"question": question, "context": context})  # Invoke chain
-    nilai = (response.jawaban or "").strip().lower()  # Ambil hasil normalisasi jawaban
 
-    if nilai == "yes":
-        return "generate_answer"  # Kalau relevan, lanjut generate answer
-    return "rewrite_question"  # Kalau tidak, rewrite pertanyaan
+    if response.is_relevant:
+        return "generate_answer"  # Relevan → lanjut generate answer
+    return "rewrite_question"  # Tidak relevan → rewrite pertanyaan
 
 
 
 # 5. Rewrite Question (kalau retrieval pertama kali tidak relevan)
-# Prompt untuk rewrite pertanyaan user
-"""
-Section ini adalah few-shot prompting untuk mendefinisikan prompt yang digunakan untuk merewrite pertanyaan pengguna agar lebih jelas dan relevan untuk pencarian di Typesense.
-- Prompt ini memberikan instruksi kepada model untuk melihat pertanyaan asli dari pengguna, memahami konteksnya, dan kemudian merewrite pertanyaan tersebut agar lebih jelas dan lebih mungkin untuk mendapatkan hasil yang relevan dari indeks lokal Typesense.
-- Dengan merewrite pertanyaan, diharapkan model dapat menangkap maksud sebenarnya dari pertanyaan pengguna, terutama jika pertanyaan awalnya ambigu atau kurang spesifik, sehingga meningkatkan kemungkinan mendapatkan hasil yang relevan dari pencarian di Typesense.
-"""
+# Teknik: Few-shot prompting — merewrite pertanyaan agar lebih jelas dan optimal untuk pencarian Typesense.
 
-REWRITE_PROMPT = (
-    "You are a healthcare search assistant backed by a local knowledge base "
-    "containing hospital information, doctors, and FAQs.\n"
-    "Your task is to rewrite user questions so they are clearer, more specific, "
-    "and optimized for retrieving relevant chunks from a local Typesense index.\n\n"
+REWRITE_PROMPT = """\
+You are a healthcare search assistant backed by a local knowledge base \
+containing hospital information, doctors, and FAQs.
+Your task is to rewrite user questions so they are clearer, more specific, \
+and optimized for retrieving relevant chunks from a local Typesense index.
 
-    "Examples:\n"
+Examples:
+Original question: Where is Siloam Hospital located?
+Rewritten question: What are the locations and addresses of Siloam Hospitals in Indonesia?
 
-    "Original question: Where is Siloam Hospital located?\n"
-    "Rewritten question: What are the locations and addresses of Siloam Hospitals in Indonesia?\n\n"
+Original question: What inpatient rooms are available?
+Rewritten question: What types of inpatient rooms are offered by Siloam Hospitals?
 
-    "Original question: What inpatient rooms are available?\n"
-    "Rewritten question: What types of inpatient rooms are offered by Siloam Hospitals?\n\n"
+Original question: Is the blood supply safe in the hospital?
+Rewritten question: What safety standards are used for blood supply at Siloam Hospitals?
 
-    "Original question: Is the blood supply safe in the hospital?\n"
-    "Rewritten question: What safety standards are used for blood supply at Siloam Hospitals?\n\n"
+Original question: What facilities does the hospital have?
+Rewritten question: What medical facilities and centers of excellence are available at Siloam Hospitals?
 
-    "Original question: What facilities does the hospital have?\n"
-    "Rewritten question: What medical facilities and centers of excellence are available at Siloam Hospitals?\n\n"
+Original question: Psychologist doctor in Yogyakarta?
+Rewritten question: Which psychologists are available at Siloam Hospitals Yogyakarta?
 
-    "Original question: Psychologist doctor in Yogyakarta?\n"
-    "Rewritten question: Which psychologists are available at Siloam Hospitals Yogyakarta?\n\n"
-
-    "Now rewrite the following user question:\n"
-    "Original question:\n"
-    "{question}\n"
-    "Rewritten question:"
-)
+Now rewrite the following user question:
+Original question:
+{question}
+Rewritten question:"""
 
 
 # Node rewrite pertanyaan: supaya retrieval lebih relevan
@@ -203,44 +235,38 @@ def rewrite_question(state: MessagesState):
     messages = state["messages"]
     question = messages[0].content  # Ambil pertanyaan user
     prompt = REWRITE_PROMPT.format(question=question)  # Format prompt
-    response = response_model.invoke([{"role": "user", "content": prompt}])  # Invoke model
+    response = response_model.invoke([HumanMessage(content=prompt)])  # Invoke model dengan HumanMessage resmi
 
     # Kembalikan sebagai HumanMessage baru, agar node berikutnya treat ini
     # seperti pertanyaan user yang sudah diperbaiki.
-    from langchain_core.messages import HumanMessage
     return {"messages": [HumanMessage(content=response.content)]}  # Kembalikan pesan baru
 
 # 6. Generate Final Answer
-# Prompt untuk generate jawaban final
-"""
-Section ini adalah teknik Generated Knowledge prompting untuk mendefinisikan prompt yang digunakan dalam proses generate jawaban final.
-- Prompt ini memberikan instruksi kepada model untuk pertama-tama menghasilkan pengetahuan latar belakang yang berguna berdasarkan konteks yang diambil, dan kemudian menggunakan pengetahuan tersebut untuk menghasilkan jawaban akhir.
-- Dengan pendekatan ini, model tidak hanya mengandalkan konteks yang diambil, tetapi juga dapat menginferensi atau mengekstrak fakta penting yang mungkin tidak secara eksplisit disebutkan dalam konteks, sehingga dapat memberikan jawaban yang lebih informatif dan relevan terhadap pertanyaan pengguna.
-"""
-GENERATE_PROMPT = (
-    "You are an assistant for question-answering tasks over a local healthcare knowledge base.\n"
-    "Before answering the question, first generate useful background knowledge based on the "
-    "retrieved context. Then use that generated knowledge to produce the final answer.\n\n"
+# Teknik: Generated Knowledge prompting — model menghasilkan background knowledge dulu, baru menjawab.
+# Context masuk ke SystemMessage, question masuk ke HumanMessage.
 
-    "Instructions:\n"
-    "Step 1 — Knowledge Generation:\n"
-    "Extract or infer key facts, entities, and relationships from the provided context that may "
-    "help answer the question. If the context is empty or insufficient, state that clearly.\n\n"
+GENERATE_SYSTEM_PROMPT = """\
+You are an assistant for question-answering tasks over a local healthcare knowledge base.
+Before answering the question, first generate useful background knowledge based on the \
+retrieved context. Then use that generated knowledge to produce the final answer.
 
-    "Step 2 — Final Answer:\n"
-    "Use the generated knowledge together with the context to answer the users question.\n"
-    "If the answer cannot be determined from the available data, say that you don't know "
-    "based on the provided information.\n"
-    "Keep the final answer concise (maximum 3 sentences).\n"
+Instructions:
+Step 1 — Knowledge Generation:
+Extract or infer key facts, entities, and relationships from the provided context that may \
+help answer the question. If the context is empty or insufficient, state that clearly.
 
-    "Question:\n{question}\n"
-    "Context:\n{context}\n"
+Step 2 — Final Answer:
+Use the generated knowledge together with the context to answer the users question.
+If the answer cannot be determined from the available data, say that you don't know \
+based on the provided information.
+Keep the final answer concise (maximum 3 sentences).
 
-    "Output Format:\n"
-    "Generated Knowledge:\n"
-    "Final Answer:\n"
-)
+Output Format:
+Generated Knowledge:
+Final Answer:
 
+Retrieved context:
+{context}"""
 
 
 # Node generate jawaban final
@@ -248,8 +274,10 @@ def generate_answer(state: MessagesState):
     """Generate jawaban final menggunakan konteks yang sudah lolos relevance check."""
     question = state["messages"][0].content  # Ambil pertanyaan user
     context = state["messages"][-1].content  # Ambil context hasil retrieval
-    prompt = GENERATE_PROMPT.format(question=question, context=context)  # Format prompt
-    response = response_model.invoke([{"role": "user", "content": prompt}])  # Invoke model
+    response = response_model.invoke([
+        SystemMessage(content=GENERATE_SYSTEM_PROMPT.format(context=context)),  # Instruksi + context
+        HumanMessage(content=question),  # Hanya pertanyaan user
+    ])
     return {"messages": [response]}  # Kembalikan response
 
 
@@ -303,7 +331,7 @@ graph = build_graph()
 
 # Contoh pemanggilan sederhana dari CLI
 if __name__ == "__main__":
-    from langchain_core.messages import HumanMessage
+    # HumanMessage sudah di-import di top-level, tidak perlu import ulang
 
     print("\nRunning Agentic RAG (LangGraph + Typesense)\n")
     while True:
@@ -314,7 +342,7 @@ if __name__ == "__main__":
         if not question.strip():
             print("Pertanyaan tidak boleh kosong. Silakan masukkan pertanyaan.")
             continue
-        state = {"messages": [HumanMessage(role="user", content=question)]}  # Bungkus pertanyaan
+        state = {"messages": [HumanMessage(content=question)]}  # Bungkus pertanyaan dengan class resmi
         for chunk in graph.stream(state):  # Stream hasil dari graph
             for node, update in chunk.items():
                 msg = update["messages"][-1]

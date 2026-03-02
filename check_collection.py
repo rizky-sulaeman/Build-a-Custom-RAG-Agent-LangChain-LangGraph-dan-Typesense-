@@ -6,15 +6,20 @@ client = typesense.Client({
     "connection_timeout_seconds": 10,
 })
 
-# # list semua collection + jumlah dokumen
-collections = client.collections.retrieve()
-for c in collections:
-    print(c["name"], c.get("num_documents"))
+COLLECTION = "faqs"  # ganti sesuai collection yang mau dicek
+page, total = 1, 0
+while True:
+    result = client.collections[COLLECTION].documents.search({
+        "q": "*", "query_by": "prompt", "page": page,
+        "include_fields": "id,prompt,vector",
+    })
+    for hit in result["hits"]:
+        doc = hit["document"]
+        vec = doc.get("vector", [])
+        total += 1
+        print(f"[{total}] {doc['prompt']} vector({len(vec)}): {vec[:5]}...")
+    if total >= result["found"]:
+        break
+    page += 1
 
-# print("Sample dokumen dari collection 'chunks':")
-docs = client.collections["chunks"].documents.search({
-    "q": "*",
-    "query_by": "content",
-    "per_page": 1,
-})
-print(docs)
+print(f"\nTotal data yang di-embedding: {total}")
