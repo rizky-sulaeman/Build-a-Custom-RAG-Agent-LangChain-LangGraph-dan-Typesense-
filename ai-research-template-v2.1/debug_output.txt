@@ -1,0 +1,35 @@
+﻿
+============================================================
+  MongoDB Checkpointer Diagnostik
+============================================================
+
+[1] Baca config dari .env
+    Host      : localhost
+    Port      : 27018
+    Username  : rizky
+    DB Name   : db-mongodb
+    Type      : ''
+    Collection: data_local
+    OK: Config loaded
+
+[2] Tes koneksi MongoDB langsung (motor)
+    OK: Ping berhasil!
+    Collections di 'db-mongodb': ['checkpoint_writes', 'checkpoints', 'data_local']
+
+[3] Insert test dokumen langsung ke 'checkpoints'
+    OK: Insert berhasil, _id = 69a81552f2c91f8651d27acb
+    OK: Verify dokumen ditemukan di 'checkpoints'
+
+[4] Insert test dokumen ke 'checkpoint_writes'
+    OK: Insert berhasil, _id = 69a81552f2c91f8651d27acc
+
+[5] Cek MongoDb class dari config/mongoDb.py
+    OK: MongoDb class bisa write ke 'checkpoints' via collection param
+
+[6] Cleanup test dokumen
+    OK: Cleanup selesai
+
+============================================================
+Diagnostik selesai.
+============================================================
+

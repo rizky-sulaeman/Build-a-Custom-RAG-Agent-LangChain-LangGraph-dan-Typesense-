@@ -39,7 +39,7 @@ Typesense retriever tool (local database search):
 
 #1. Inisialisasi extends: `retrieve_chunks`
 # Nama collection dan jumlah top_k hasil retrieval, bisa diubah via env
-_DEFAULT_COLLECTION = os.getenv("CHUNKS_COLLECTION", "hospitals")
+_DEFAULT_COLLECTION = os.getenv("CHUNKS_COLLECTION", "faqs")  # Nama collection di Typesense, default "chunks"
 _DEFAULT_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 
 # Inisialisasi retriever Typesense

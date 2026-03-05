@@ -1,0 +1,13 @@
+<clickhouse>
+    <users>
+        <admin>
+            <!-- Menggunakan plaintext untuk kemudahan reset -->
+            <password>12345</password>
+            <!-- Memberikan akses manajemen agar bisa pakai SQL nantinya -->
+            <access_management>1</access_management>
+            <networks>
+                <ip>::/0</ip>
+            </networks>
+        </admin>
+    </users>
+</clickhouse>
