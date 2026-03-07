@@ -2,23 +2,25 @@
 Analyze Query Service — LLM #1
 
 Satu-satunya tempat LLM dipanggil untuk analisis query.
-Tugas: intent detection, normalisasi, entity extraction, dan DIRECT ANSWER detection.
+Tugas: needs_data detection, normalisasi, entity extraction.
+
+SIMPLIFIED INTENT:
+- needs_data: True  → perlu retrieve data dari collection
+- needs_data: False → jawab langsung (instant response / no relevant)
+
+Catatan:
+- collection menyimpan topik pertanyaan (doctor/hospital/faq) jika relevan,
+  meskipun needs_data=False karena jawaban sudah ada di history.
+- collection=None hanya untuk pertanyaan yang memang tidak relevan.
 
 RULE: LLM hanya boleh ada di service, TIDAK di tools/controller/routes.
-
-DIRECT ANSWER LOGIC 
-Ketika user mengirim pertanyaan lanjutan seperti "Di mana?" atau "Dokter Rico ada di mana?",
-service ini akan memeriksa conversation history (messages sebelumnya) yang ada di state.
-Jika informasi yang diminta SUDAH ADA di history percakapan, LLM akan:
-  1. Mendeteksi intent sebagai ["direct_answer"]
-  2. Mengisi field `direct_answer` dengan jawaban langsung dari context
-  3. Controller akan mem-bypass RAG dan langsung return jawaban ini ke user, tanpa perlu memanggil tools atau retrieval lagi.
 """
 
 import os
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langchain.chat_models import init_chat_model
 from app.schemas.ChatbotSchema import textAnalysis, RAGState
+from app.utils.token_tracker import extract_token_usage
 from core.BaseAgent import BaseAgent
 
 # Model untuk analyze query (bisa di-override via env)
@@ -29,10 +31,18 @@ ana_model = init_chat_model(ANA_MODEL_NAME, temperature=0, model_provider="ollam
 ANALYZE_SYSTEM_PROMPT = """\
 You analyze user queries for Siloam Hospitals.
 
-Read the user's question AND the conversation history below.
+Read the user's question AND the conversation context below.
 Then return the result using the required structured schema.
 
- CONVERSATION HISTORY 
+ CONVERSATION SUMMARY (from earlier turns) 
+{conversation_summary}
+ END OF SUMMARY 
+
+ HISTORICAL SUMMARIES (older condensed context) 
+{summary_history}
+ END OF HISTORICAL SUMMARIES 
+
+ RECENT CONVERSATION HISTORY 
 {conversation_history}
  END OF HISTORY 
 
@@ -46,78 +56,62 @@ Examples of required corrections:
 - "Siliam", "Siolam", "Siloaam", "Selam", "Siloem", "silom" → "Siloam"
 - Fix obvious typos such as "loksi", "adlah", "spesalis", etc.
 
-All values in normalized_queries and entities must contain the corrected form, not the original typo.
+The normalized_query MUST contain the corrected form, not the original typo.
 
-2. DIRECT ANSWER Detection (HIGHEST PRIORITY Check this FIRST)
-Before assigning any other intent, check if the user's question can be answered
-DIRECTLY from the conversation history above.
+2. needs_data Decision (CORE LOGIC)
+Determine whether the user's question requires data retrieval from a collection.
 
-A question deserves "direct_answer" intent when:
-- The user rephrases a question already answered in history (e.g., "Dimana?" setelah history menyebutkan lokasi rumah sakit, atau "Spesialis apa?" setelah history menyebutkan spesialisasi dokter)
-  when history already says "dr. Achmad Triadi Setiawan, SpJP adalah dokter spesialis Kardiologi (Jantung) atau Spesialis Jantung dan Pembuluh Darah."
-- The user asks for clarification about information already mentioned
-- The answer is explicit and clear in the conversation history
+needs_data = True when:
+- The user asks about a specific doctor, specialist, or medical personnel → collection: "doctor"
+- The user asks about a specific hospital, branch, city, or location → collection: "hospital"
+- The user asks about procedures, services, facilities, costs, insurance, statistics → collection: "faq"
+- The information is NOT available in the conversation history
 
-If "direct_answer" is detected:
-- Set intents = ["direct_answer"]
-- Fill the `direct_answer` field with the complete, concise answer extracted from history
+needs_data = False when:
+- The answer is already available in the conversation history (direct answer from context)
+- The question is NOT related to healthcare, hospitals, doctors, or medical services at all
+  (e.g., "siapa presiden Indonesia", "berapa harga iPhone", "cuaca hari ini")
+- The user rephrases a question already answered in history
+- The user asks for clarification about information already mentioned in history
+
+When needs_data = False:
+- Keep collection filled with the question topic if it is still about doctor, hospital, or faq.
+- Set collection = null only if the question is truly outside the supported healthcare scope.
+- Fill the `instant_response` field with:
+  * The answer from conversation history (if available), OR
+  * A polite response saying you can only help with Siloam healthcare topics (if not relevant)
 - Answer in the same language as the user's question
-- Leave entities empty or fill based on history
-- Please set normalized_queries dont empty, but fill with user_text for each relevant intent (doctor, hospital, faq) as fallback, so that downstream processing can still work with normalized_queries even if direct_answer is used.
-- Controller will bypass RAG and return this direct answer to the user immediately.
-- ALWAYS fill `actual_intents` with the real topic intent of the question:
-  * doctor  → if the question is about a doctor, specialist, or medical personnel
-  * hospital → if the question is about a hospital name, branch, city, or location
-  * faq     → if the question is about procedures, services, or general healthcare info
-  This ensures the API response reflects the true subject matter.
 
-Examples:
-  History: "AI: dr. Achmad Triadi Setiawan, SpJP adalah dokter spesialis Kardiologi (Jantung) atau Spesialis Jantung dan Pembuluh Darah."
-  User: "dr. Achmad Triadi Setiawan spesialis apa?"
-  → intents: ["direct_answer"], actual_intents: ["doctor"], direct_answer: "dr. Achmad Triadi Setiawan, SpJP adalah dokter spesialis Kardiologi (Jantung) atau Spesialis Jantung dan Pembuluh Darah."
+3. collection
+Use one of: "doctor", "hospital", "faq", or null.
+- faq → general information, procedures, services, statistics about Siloam
+- doctor → doctor name or medical specialization
+- hospital → hospital name, branch, or city location
+- null → only for questions outside the supported healthcare scope
 
-  History: "AI: Jl. Garnisun 1 No.2-3, RT.5/RW.4, Karet Semanggi, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12930"
-  User: "Dimana lokasi rumah sakit MRCCC Siloam Hospitals Semanggi?"
-  → intents: ["direct_answer"], actual_intents: ["hospital"], direct_answer: "Jl. Garnisun 1 No.2-3, RT.5/RW.4, Karet Semanggi, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12930"
-
-  History: "Ada 40 Rumah Sakit modern yang terdiri dari 13 Rumah Sakit di Jabodetabek dan 27 rumah sakit yang tersebar di Jawa, Sumatera, Kalimantan, Sulawesi, serta Bali dan Nusa Tenggara."
-  User: "Di mana ada lokasi Rumah Sakit Siloam?"
-  → intents: ["direct_answer"], actual_intents: ["faq"], direct_answer: "Ada 40 Rumah Sakit modern yang terdiri dari 13 Rumah Sakit di Jabodetabek dan 27 rumah sakit yang tersebar di Jawa, Sumatera, Kalimantan, Sulawesi, serta Bali dan Nusa Tenggara."
-
-3. Multi-Intent Handling (only when direct_answer is NOT applicable)
-A single question may contain more than one intent.
-If multiple intents are present, rewrite the query separately for each intent.
-
-4. normalized_queries (only when NOT direct_answer)
-Must be an object/dictionary (not a list).
-Each key represents an intent.
-Each value is the rewritten query tailored to that intent, already fully normalized.
-
-Intent categories:
-- faq → general information, procedures, services, statistics about Siloam (e.g., total patients, number of hospitals, operating hours, facilities, medical services offered, costs, insurance, etc.)
-- doctor → doctor name or medical specialization.
-- hospital → hospital name, branch, or city location.
+4. normalized_query
+Always fill this field regardless of needs_data value.
+This is a single string containing the normalized, typo-fixed version of the user's query.
 
 5. entities
 Must be an object/dictionary.
 Use an empty string "" if a value is missing (do not use null).
 All values must already be normalized.
 
-6. Relevance
-If the question has NO conversation history context AND is NOT related to healthcare,
-hospitals, doctors, or medical services at all,
-return intents as ["no_relevant"] with empty normalized_queries and entities.
-Examples of non-relevant queries: "siapa presiden Indonesia", "berapa harga iPhone", "cuaca hari ini"
+Examples:
 
-IMPORTANT: Questions about Siloam statistics, patient numbers, or general hospital information 
-should be categorized as ["faq"], NOT ["no_relevant"].
+Example 1 - needs_data=True:
+User: "dokter andi praktik dimana"
+→ needs_data: true, collection: "doctor", normalized_query: "dokter Andi praktik di mana"
 
-7. actual_intents (ALWAYS required)
-Regardless of whether intents is ["direct_answer"] or a normal intent,
-always fill `actual_intents` with the real topic intent of the question.
-This is the same as intents when NOT direct_answer.
-When direct_answer IS set, derive the topic from the conversation subject.
-Allowed values: ["faq"], ["doctor"], ["hospital"], ["no_relevant"], or a combination.
+Example 2 - needs_data=False (from history):
+History: "AI: dr. Achmad Triadi Setiawan, SpJP adalah dokter spesialis Kardiologi"
+User: "spesialis apa dia?"
+→ needs_data: false, collection: "doctor", instant_response: "dr. Achmad Triadi Setiawan, SpJP adalah dokter spesialis Kardiologi (Jantung) atau Spesialis Jantung dan Pembuluh Darah."
+
+Example 3 - needs_data=False (not relevant):
+User: "siapa presiden indonesia"
+→ needs_data: false, collection: null, instant_response: "Maaf, saya hanya bisa membantu untuk informasi seputar Siloam Hospitals seperti layanan, dokter, atau rumah sakit."
 
 Return the output strictly following the expected schema.
 """
@@ -137,40 +131,45 @@ Examples of required corrections:
 - "Siliam", "Siolam", "Siloaam", "Selam", "Siloem", "silom" → "Siloam"
 - Fix obvious typos such as "loksi", "adlah", "spesalis", etc.
 
-All values in normalized_queries and entities must contain the corrected form, not the original typo.
+The normalized_query MUST contain the corrected form, not the original typo.
 
-2. Multi-Intent Handling
-A single question may contain more than one intent.
-If multiple intents are present, rewrite the query separately for each intent.
+2. needs_data Decision (CORE LOGIC)
+Determine whether the user's question requires data retrieval from a collection.
 
-3. normalized_queries
-Must be an object/dictionary (not a list).
-Each key represents an intent.
-Each value is the rewritten query tailored to that intent, already fully normalized.
+needs_data = True when:
+- The user asks about a specific doctor, specialist, or medical personnel → collection: "doctor"
+- The user asks about a specific hospital, branch, city, or location → collection: "hospital"
+- The user asks about procedures, services, facilities, costs, insurance, statistics → collection: "faq"
 
-Intent categories:
-- faq → general information, procedures, services, statistics about Siloam (e.g., total patients, number of hospitals, operating hours, facilities, medical services offered, costs, insurance, etc.)
-- doctor → doctor name or medical specialization.
-- hospital → hospital name, branch, or city location.
+needs_data = False when:
+- The question is NOT related to healthcare, hospitals, doctors, or medical services at all
+  (e.g., "siapa presiden Indonesia", "berapa harga iPhone", "cuaca hari ini")
 
-4. entities
+When needs_data = False:
+- Set collection = null because the question is outside the supported healthcare scope.
+- Fill instant_response with a polite response saying you can only help with Siloam healthcare topics
+- Answer in the same language as the user's question
+
+IMPORTANT: Questions about Siloam statistics, patient numbers, or general hospital information 
+should be needs_data=True with collection="faq", NOT needs_data=False.
+
+3. collection
+Use one of: "doctor", "hospital", "faq", or null.
+- faq → general information, procedures, services, statistics about Siloam
+- doctor → doctor name or medical specialization
+- hospital → hospital name, branch, or city location
+- null → only for questions outside the supported healthcare scope
+
+4. normalized_query
+Always fill this field regardless of needs_data value.
+This is a single string containing the normalized, typo-fixed version of the user's query.
+
+5. entities
 Must be an object/dictionary.
 Use an empty string "" if a value is missing (do not use null).
 All values must already be normalized.
 
-5. Relevance
-If the query is NOT related to healthcare, hospitals, doctors, or medical services at all,
-return intents as ["no_relevant"] with empty normalized_queries and entities.
-Examples of non-relevant queries: "siapa presiden Indonesia", "berapa harga iPhone", "cuaca hari ini"
-
-IMPORTANT: Questions about Siloam statistics, patient numbers, or general hospital information 
-should be categorized as ["faq"], NOT ["no_relevant"].
-
 Return the output strictly following the expected schema.
-
-IMPORTANT: Always fill `actual_intents` with the real topic intent:
-- Same as intents when NOT direct_answer (e.g., intents=["doctor"] → actual_intents=["doctor"])
-- Derived from the question topic when direct_answer IS set
 """
 
 
@@ -189,21 +188,33 @@ def build_conversation_history(messages: list) -> str:
         if isinstance(msg, AIMessage):
             content = msg.content or ""
             if content.startswith("["):
-                continue  # Skip log internal seperti [AnalyzeQuery], [FAQ], etc.
-            lines.append(f"AI: {content}") # Hanya ambil pesan AI yang bukan log internal
-        elif isinstance(msg, HumanMessage): # Maksud dari HumanMessage adalah pesan dari user, sedangkan AIMessage adalah pesan dari chatbot atau sistem. Kita hanya ingin memasukkan pesan yang relevan dari user dan chatbot, bukan log internal yang dibuat untuk debugging atau analisis.
+                continue  # Skip log internal seperti [AnalyzeQuery], etc.
+            lines.append(f"AI: {content}")
+        elif isinstance(msg, HumanMessage):
             content = msg.content or ""
             lines.append(f"User: {content}")
 
     return "\n".join(lines) if lines else ""
 
 
+def build_summary_history_context(summary_history: list, keep_last: int = 3) -> str:
+    """Format histori summary lama agar tetap bisa dipakai model bila diperlukan."""
+    if not summary_history:
+        return "(Belum ada historical summaries)"
+
+    selected = summary_history[-keep_last:]
+    lines = [f"[{idx}] {item}" for idx, item in enumerate(selected, 1) if item]
+    return "\n".join(lines) if lines else "(Belum ada historical summaries)"
+
+
 class AnalyzeQueryService(BaseAgent):
     """Service untuk analisis query user menggunakan LLM.
 
-    Selain intent detection biasa, service ini juga mendeteksi
-    apakah pertanyaan user dapat dijawab langsung dari conversation
-    history (direct_answer), sehingga RAG dan tools tidak perlu dipanggil.
+    Simplified intent: hanya needs_data (bool) + collection (str/None).
+    
+    Flow:
+    - needs_data=True  → routing ke collection node → retrieve → generate answer
+    - needs_data=False → instant response (dari history / polite rejection)
     """
 
     def __init__(self):
@@ -216,20 +227,24 @@ class AnalyzeQueryService(BaseAgent):
 
         Flow:
         1. Cek apakah ada conversation history yang ada di state["messages"]
-        2. Jika ada history → kirim ke LLM untuk direct_answer detection + analysis
-        3. Jika tidak ada history → kirim ke LLM untuk analysis biasa (tanpa direct_answer check)
+        2. Jika ada history → kirim ke LLM untuk needs_data detection + analysis
+        3. Jika tidak ada history → kirim ke LLM untuk analysis biasa
         """
-        user_text = state["user_text"] # Pertanyaan asli dari user, belum diubah apa pun
-        messages = state.get("messages", []) # History percakapan sebelumnya, bisa kosong jika ini pertanyaan pertama user tanpa konteks apa pun
+        user_text = state["user_text"]
+        messages = state.get("messages", [])
 
-        # Build conversation history dari messages yang sudah ada
+        # Build conversation context
         conversation_history = build_conversation_history(messages)
-        has_history = bool(conversation_history.strip()) # Cek apakah ada history (setelah di-strip whitespace, apakah masih ada teks) untuk menentukan prompt mana yang akan digunakan. Jika tidak ada history, kita gunakan prompt khusus untuk no_history yang tidak menyertakan instruksi direct_answer detection, karena direct_answer hanya relevan jika ada history untuk dibandingkan dengan pertanyaan user. Jika tidak ada history sama sekali, maka kita langsung ke analisis normal tanpa direct_answer logic.
+        summary = state.get("summary", "")
+        summary_history = state.get("summary_history", [])
+        has_history = bool(conversation_history.strip()) or bool(summary.strip())
 
-        # Pilih prompt berdasarkan adanya history
+        # Pilih prompt berdasarkan adanya history atau summary
         if has_history:
             system_prompt = self.system_prompt_with_history.format(
-                conversation_history=conversation_history
+                conversation_summary=summary or "(Belum ada summary)",
+                summary_history=build_summary_history_context(summary_history),
+                conversation_history=conversation_history or "(Belum ada history terbaru)",
             )
         else:
             system_prompt = self.system_prompt_no_history
@@ -240,58 +255,50 @@ class AnalyzeQueryService(BaseAgent):
             HumanMessage(content=user_text),
         ])
     
-        """
-        maksud code dibawah ini adalah untuk menentukan nilai actual_intents berdasarkan beberapa kondisi:
-        1. Jika LLM sudah mengisi actual_intents → gunakan itu langsung.
-        2. Jika LLM tidak mengisi actual_intents, tapi juga tidak mendeteksi direct_answer → gunakan intents yang sudah ada (kecuali 
-        "direct_answer" jika ada).
-        3. Jika LLM tidak mengisi actual_intents dan mendeteksi direct_answer → ini kasus fallback, karena idealnya direct_answer harus 
-        selalu diikuti dengan pengisian actual_intents yang sesuai. Namun jika LLM gagal mengisi actual_intents saat 
-        terdeteksi, kita tidak bisa biarkan kosong karena itu akan membingungkan  processing. 
-        Jadi kita set actual_intents ke ["no_relevant"] sebagai fallback aman, meskipun ini bukan ideal karena sebenarnya 
-        kita tidak tahu topik sebenarnya tanpa actual_intents yang jelas. Ini untuk memastikan API response tetap konsisten 
-        dan tidak error karena missing actual_intents.
-        """
-        intents = analysis.intents or ["no_relevant"]
-        norm_queries = analysis.normalized_queries or {}
+        needs_data = analysis.needs_data
+        collection = analysis.collection
+        normalized_query = analysis.normalized_query or user_text
         entities = analysis.entities or {}
-        direct_answer = analysis.direct_answer or ""
+        instant_response = analysis.instant_response or ""
 
-        # actual_intents: topik asli dari pertanyaan (tidak pernah berisi 'direct_answer')
-        # Jika LLM mengisi actual_intents → pakai itu
-        # Jika tidak → fallback: pakai intents kalau bukan 'direct_answer', atau no_relevant
-        raw_actual = analysis.actual_intents or []
-        if raw_actual:
-            actual_intents = raw_actual
-        elif "direct_answer" not in intents:
-            # Bukan direct_answer → actual_intents = intents itu sendiri
-            actual_intents = [i for i in intents if i != "direct_answer"]
-        else:
-            # direct_answer tapi LLM tidak isi actual_intents → fallback no_relevant
-            actual_intents = ["no_relevant"]
-
-        # Fallback: Jika LLM tidak mengisi normalized_queries, isi dengan user_text
-        # untuk setiap intent yang relevan (kecuali no_relevant dan direct_answer)
-        if "direct_answer" not in intents:
-            for intent in intents:
-                if intent not in ("no_relevant", "direct_answer") and intent not in norm_queries:
-                    norm_queries[intent] = user_text
-
-        log_content = (
-            f"[AnalyzeQuery] intents={intents} | actual_intents={actual_intents} | "
-            f"norm_queries={norm_queries} | "
-            f"entities={entities} | "
-            f"has_history={has_history} | "
-            f"direct_answer={'yes' if direct_answer else 'no'}"
+        # Validasi: jika pertanyaan relevan tapi collection kosong, fallback ke "faq"
+        is_supported_topic = any(
+            keyword in normalized_query.lower()
+            for keyword in ["siloam", "dokter", "rumah sakit", "hospital", "asuransi", "bpjs", "layanan"]
         )
 
+        if is_supported_topic and not collection:
+            collection = "faq"
+
+        # Validasi: collection harus salah satu dari yang valid
+        valid_collections = {"doctor", "hospital", "faq"}
+        if collection and collection not in valid_collections:
+            collection = "faq"
+
+        log_content = (
+            f"[AnalyzeQuery] needs_data={needs_data} | collection={collection} | "
+            f"normalized_query={normalized_query} | "
+            f"entities={entities} | "
+            f"has_history={has_history} | "
+            f"instant_response={'yes' if instant_response else 'no'}"
+        )
+
+        # Track token usage dari LLM call
+        # Catatan: with_structured_output mungkin tidak mengembalikan metadata token
+        # di semua provider, sehingga bisa 0. Token tracking utama ada di generate_answer.
+        token_usage = extract_token_usage(analysis)
+        current_input = state.get("total_input_tokens", 0)
+        current_output = state.get("total_output_tokens", 0)
+
         return {
-            "normalized_queries": norm_queries,
-            "intents": intents,
-            "actual_intents": actual_intents,
+            "needs_data": needs_data,
+            "collection": collection,
+            "normalized_query": normalized_query,
             "entities": entities,
             "analysis_reasoning": analysis.reasoning,
-            "direct_answer": direct_answer,
+            "instant_response": instant_response,
+            "total_input_tokens": current_input + token_usage.input_tokens,
+            "total_output_tokens": current_output + token_usage.output_tokens,
             "messages": [
                 HumanMessage(content=user_text),
                 AIMessage(content=log_content),
@@ -301,21 +308,7 @@ class AnalyzeQueryService(BaseAgent):
 
 analyzeQueryService = AnalyzeQueryService()
 
-"""
-maksud dari analyze_query function ini adalah sebagai wrapper (pembungkus) yang callback node existing.
-Karena sebelumnya mungkin node di graph langsung memanggil analyzeQueryService(state) tanpa await, kita buat fungsi async 
-ini untuk memastikan kompatibilitas dengan cara pemanggilan yang sudah ada,
-sehingga tidak perlu mengubah banyak kode di node atau controller yang sudah menggunakan
-analyzeQueryService sebagai callback. Fungsi ini hanya meneruskan state ke service utama dan mengembalikan hasilnya, 
-tanpa menambahkan logic tambahan apa pun.
-contohnya seperti untuk anak 5 tahun :
-1. Kita punya mainan robot yang bisa menjawab pertanyaan.
-2. Kita buat sebuah kotak khusus (fungsi analyze_query) yang ketika kita masukkan pertanyaan,
-kotak itu akan memberikan pertanyaan itu ke robot (analyzeQueryService) dan mengembalikan jawaban dari robot.
-3. Jadi kita bisa terus menggunakan kotak itu untuk bertanya ke robot tanpa harus berbicara l
-angsung dengan robot, karena kotak itu sudah tahu cara berbicara dengan robot dan memberikan jawaban kembali kepada kita. 
-Kita tinggal masukkan pertanyaan ke kotak, dan kotak yang akan mengurus semuanya untuk kita.
-"""
+
 async def analyze_query(state: RAGState) -> dict:
     """Compatibility wrapper untuk node callback existing."""
     return await analyzeQueryService(state)

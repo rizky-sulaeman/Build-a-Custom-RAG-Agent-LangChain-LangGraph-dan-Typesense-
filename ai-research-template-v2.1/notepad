@@ -1,0 +1,536 @@
+Catatan Singkat Cara Membaca Alur Program
+
+Tujuan catatan ini sederhana: setiap kali ada penjelasan tentang perilaku program, penjelasan itu langsung dihubungkan ke file kodenya.
+Jadi kalau ada kalimat seperti "setelah jawaban dibuat, sistem cek summarizer", kita bisa langsung lihat implementasinya di file mana.
+
+Format yang dipakai
+Penjelasan: isi penjelasan dengan bahasa biasa.
+Implementasi kode: file dan line yang terkait.
+Contoh: contoh situasi nyata supaya lebih kebayang.
+
+Contoh format
+Penjelasan:
+AI melakukan ringkasan di akhir turn, bukan di awal.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:302
+ai-research-template-v2.1/app/services/summarizer_service.py:63
+
+Contoh:
+User bertanya, sistem menjawab dulu. Setelah itu baru sistem cek apakah riwayat chat sudah terlalu panjang. Kalau iya, summarizer jalan.
+
+Alur
+
+1. Request selalu masuk ke `analyze_query`
+Penjelasan:
+Setiap pertanyaan user pertama kali diproses di node `analyze_query`. Di sini sistem mencoba memahami pertanyaannya: apakah perlu ambil data lagi atau tidak.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:285
+ai-research-template-v2.1/app/controllers/ChatbotController.py:290
+ai-research-template-v2.1/app/services/analyze_query_service.py:201
+
+Contoh:
+Kalau user bertanya `dokter jantung di Siloam Semanggi ada siapa?`, node ini akan menentukan bahwa pertanyaan itu butuh data dokter.
+
+2. `analyze_query` menulis pesan ke `messages`
+Penjelasan:
+Setelah selesai menganalisis, node ini menambahkan dua hal ke `state["messages"]`:
+pesan asli dari user
+log internal analisis
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:267
+ai-research-template-v2.1/app/services/analyze_query_service.py:273
+
+Contoh:
+Pesan yang masuk bisa terlihat seperti ini:
+`HumanMessage(content=user_text)`
+`AIMessage(content="[AnalyzeQuery] needs_data=True | collection=doctor")`
+
+3. Kalau `needs_data=False`, flow langsung ke `generate_answer`
+Penjelasan:
+Di flow yang sekarang, jalur tanpa retrieval tidak lagi lewat `instant_response_node`. Sistem tetap masuk ke `generate_answer`, tetapi dalam mode instant response.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:220
+ai-research-template-v2.1/app/controllers/ChatbotController.py:229
+ai-research-template-v2.1/app/controllers/ChatbotController.py:291
+ai-research-template-v2.1/app/services/generate_answer_service.py:117
+
+Contoh:
+Kalau user bertanya lanjutan seperti `spesialis apa dia?` dan jawabannya sebenarnya sudah ada di riwayat chat, sistem tidak perlu retrieval lagi. Dia langsung masuk ke `generate_answer` untuk membentuk jawaban akhir.
+
+4. Kalau `needs_data=True`, flow masuk ke retrieval
+Penjelasan:
+Kalau sistem merasa butuh data baru, flow masuk ke `routing_node`, lalu diarahkan ke salah satu node berikut:
+`faq_node`
+`doctor_node`
+`hospital_node`
+Setelah itu hasilnya digabung di `merge_node`, lalu dikirim ke `generate_answer`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:220
+ai-research-template-v2.1/app/controllers/ChatbotController.py:231
+ai-research-template-v2.1/app/controllers/ChatbotController.py:295
+ai-research-template-v2.1/app/controllers/ChatbotController.py:300
+
+Contoh:
+Pertanyaan `dokter anak di Siloam ada siapa?` -> `doctor_node`
+Pertanyaan `rumah sakit Siloam Semanggi di mana?` -> `hospital_node`
+Pertanyaan `apakah Siloam menerima asuransi?` -> `faq_node`
+
+5. Retrieval node juga menulis log ke `messages`
+Penjelasan:
+Setelah retrieval selesai, node yang dipilih akan menulis log kecil ke `messages` supaya jejak prosesnya tetap ada.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:170
+ai-research-template-v2.1/app/controllers/ChatbotController.py:189
+ai-research-template-v2.1/app/controllers/ChatbotController.py:208
+
+Contoh:
+`[FAQ] hits=5`
+`[Doctor] hits=10`
+`[Hospital] hits=3`
+
+6. `generate_answer` menulis jawaban akhir ke `messages`
+Penjelasan:
+Setelah sistem sudah siap menjawab, node `generate_answer` menambahkan dua hal:
+jawaban final untuk user
+log internal `[GenerateAnswer] ...`
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/generate_answer_service.py:125
+ai-research-template-v2.1/app/services/generate_answer_service.py:145
+ai-research-template-v2.1/app/services/generate_answer_service.py:177
+
+Contoh:
+Kalau user bertanya `dokter jantung di Siloam Semanggi ada siapa?`, maka di sini sistem akan menulis jawaban akhir seperti:
+`Ada beberapa dokter jantung di Siloam Semanggi, antara lain ...`
+
+Cara Memahami `messages`
+
+Penjelasan:
+Paling mudah membayangkan `state["messages"]` sebagai buku catatan percakapan.
+Setiap node boleh menulis sesuatu ke buku itu.
+Isi buku ini bisa berupa:
+pesan user
+jawaban AI
+log internal sistem
+
+Implementasi kode:
+ai-research-template-v2.1/app/schemas/ChatbotSchema.py:139
+ai-research-template-v2.1/app/services/analyze_query_service.py:273
+ai-research-template-v2.1/app/services/generate_answer_service.py:145
+ai-research-template-v2.1/app/services/generate_answer_service.py:177
+
+Contoh isi `messages`:
+[
+    HumanMessage(content="dokter jantung di siloam semanggi ada siapa"),
+    AIMessage(content="[AnalyzeQuery] needs_data=True | collection=doctor"),
+    AIMessage(content="[Doctor] hits=10"),
+    AIMessage(content="Generated Knowledge: ... Final Answer: ..."),
+    AIMessage(content="[GenerateAnswer] mode=retrieval | collection=doctor | query=dokter jantung di siloam semanggi ada siapa"),
+]
+
+Cara Memahami `left` dan `right`
+
+Penjelasan:
+Saat `manage_messages(left, right)` dipanggil:
+`left` adalah isi buku catatan yang sudah ada
+`right` adalah catatan baru dari node yang baru selesai jalan
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:56
+ai-research-template-v2.1/app/utils/message_manager.py:61
+ai-research-template-v2.1/app/utils/message_manager.py:65
+
+Contoh:
+Misalnya sebelumnya sudah ada:
+`left = ["Halo", "Hai, ada yang bisa saya bantu?"]`
+
+Lalu `analyze_query` selesai dan membawa:
+`right = ["Dokter jantung di Siloam Semanggi ada siapa?", "[AnalyzeQuery] needs_data=True | collection=doctor"]`
+
+Hasil akhirnya adalah gabungan dari yang lama dan yang baru.
+
+Kenapa `messages` tidak langsung ditimpa?
+
+Penjelasan:
+Karena sistem perlu menjaga riwayat chat. Kalau setiap node langsung menimpa `messages`, catatan lama akan hilang.
+Makanya LangGraph memakai reducer `manage_messages` untuk mengatur bagaimana data lama dan data baru digabung.
+
+Implementasi kode:
+ai-research-template-v2.1/app/schemas/ChatbotSchema.py:139
+ai-research-template-v2.1/app/utils/message_manager.py:56
+ai-research-template-v2.1/app/utils/message_manager.py:79
+
+Contoh:
+Kalau user tanya dua kali berturut-turut, kita biasanya ingin kedua pertanyaan itu tetap tersimpan. Bukan hanya pertanyaan terakhir.
+
+Operasi yang Bisa Terjadi pada `messages`
+
+1. Append
+Penjelasan:
+Kalau node mengirim list message biasa, reducer akan menambahkannya ke belakang list.
+Ini mode yang paling sering terjadi di sistem sekarang.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:68
+ai-research-template-v2.1/app/utils/message_manager.py:79
+ai-research-template-v2.1/app/utils/message_manager.py:91
+
+Contoh praktik:
+user bertanya soal dokter
+`analyze_query` menulis pertanyaan user dan log analisis
+`doctor_node` menulis hasil hits
+`generate_answer` menulis jawaban akhir
+Semua itu ditambahkan ke belakang `messages`.
+
+2. Remove
+Penjelasan:
+Mode `remove` hanya menghapus message pada index tertentu.
+Penting: `remove` tidak membuat ringkasan. Yang membuat ringkasan adalah `summarizer_service`.
+Setelah ringkasan jadi, barulah message lama dihapus dengan `remove`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:102
+ai-research-template-v2.1/app/services/summarizer_service.py:133
+ai-research-template-v2.1/app/services/summarizer_service.py:172
+ai-research-template-v2.1/app/services/summarizer_service.py:179
+
+Contoh praktik:
+Kalau chat dokter sudah panjang sekali, summarizer lebih dulu membuat ringkasan. Setelah itu beberapa message lama dibuang dari `messages` supaya riwayat tidak terlalu besar.
+
+Contoh bentuk perintahnya:
+`MessageOp(op="remove", indices=[0,1,2,3])`
+
+3. Replace
+Penjelasan:
+Mode `replace` dipakai kalau developer ingin mengganti satu message lama dengan message baru di posisi yang sama.
+Reducer tidak memutuskan sendiri kapan harus `replace`. Reducer hanya menjalankan perintah kalau ada `MessageOp(op="replace", ...)`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:95
+
+Contoh praktik:
+Bayangkan ada jawaban alamat rumah sakit yang salah, lalu sistem ingin mengganti jawaban lama itu dengan alamat yang benar tanpa menambah baris chat baru.
+
+Catatan penting:
+Pada versi file yang sedang terbuka sekarang, blok `replace` sedang di-comment, jadi mode ini sedang tidak aktif.
+
+4. Combine
+Penjelasan:
+Mode `combine` dipakai kalau developer ingin mengganti banyak message lama menjadi satu message ringkasan.
+Sama seperti `replace`, ini juga harus dikirim secara eksplisit dengan `MessageOp`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:108
+
+Contoh praktik:
+Misalnya ada banyak chat FAQ lama, lalu developer ingin menjadikannya satu ringkasan singkat di dalam `messages`.
+
+Catatan penting:
+Pada versi file yang sedang terbuka sekarang, blok `combine` juga sedang di-comment, jadi mode ini sedang tidak aktif.
+
+Jadi mode yang benar-benar aktif sekarang apa?
+
+Penjelasan:
+Pada flow program yang sedang berjalan sekarang, mode yang benar-benar dipakai adalah:
+`append`
+`remove`
+Sedangkan `replace` dan `combine` baru tersedia sebagai kemungkinan, tetapi belum aktif dipakai dalam flow utama.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/message_manager.py:91
+ai-research-template-v2.1/app/utils/message_manager.py:102
+ai-research-template-v2.1/app/services/summarizer_service.py:179
+
+Kapan AI melakukan ringkas?
+
+Penjelasan:
+AI melakukan ringkasan di akhir turn, setelah response utama selesai dibuat, bukan di awal.
+Alurnya begini:
+1. user bertanya
+2. sistem menjawab dulu
+3. setelah itu sistem cek apakah total token sudah terlalu besar
+4. kalau iya, summarizer dipanggil
+5. hasil ringkasan disimpan ke `summary`
+6. message lama dihapus dengan `remove`
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:302
+ai-research-template-v2.1/app/services/summarizer_service.py:63
+ai-research-template-v2.1/app/services/summarizer_service.py:95
+ai-research-template-v2.1/app/services/summarizer_service.py:172
+ai-research-template-v2.1/app/services/summarizer_service.py:179
+
+Contoh praktik:
+Kalau user sudah bertanya banyak hal tentang dokter, rumah sakit, dan BPJS dalam satu thread, sistem akan tetap menjawab dulu seperti biasa. Setelah jawaban selesai, baru sistem memutuskan apakah riwayat lama perlu diringkas.
+
+Apa yang terjadi dengan summary lama setelah ada summary baru?
+
+Penjelasan:
+Sekarang summary lama tidak dibuang begitu saja.
+`summary` terbaru tetap dipakai sebagai context aktif, sedangkan summary lama dipindahkan ke `summary_history` supaya tetap tersimpan di state dan ikut tersimpan di MongoDB.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/summarizer_service.py:122
+ai-research-template-v2.1/app/services/summarizer_service.py:170
+ai-research-template-v2.1/app/services/summarizer_service.py:174
+ai-research-template-v2.1/app/schemas/ChatbotSchema.py:142
+ai-research-template-v2.1/routes/api/v1.py:97
+
+Contoh praktik:
+Kalau summarizer sudah pernah jalan 3 kali, maka:
+- `summary` berisi ringkasan terbaru yang dipakai sekarang
+- `summary_history` berisi ringkasan-ringkasan sebelumnya
+
+Jadi summary lama masih bisa dilihat lagi dari state, dan tidak hilang dari MongoDB.
+
+Apa yang diringkas oleh AI?
+
+Penjelasan:
+AI tidak merangkum semua isi state. Yang diringkas adalah bagian lama dari `messages`.
+Biasanya 2/1 message terbaru sengaja dibiarkan tetap ada supaya konteks terbaru tetap utuh.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/summarizer_service.py:123
+ai-research-template-v2.1/app/services/summarizer_service.py:131
+ai-research-template-v2.1/app/services/summarizer_service.py:136
+
+Contoh praktik:
+Misalnya ada 10 message di riwayat. Sistem bisa merangkum 8 message pertama, lalu tetap menyimpan 2 message terakhir apa adanya.
+Dengan begitu, AI masih punya konteks terbaru tanpa harus membawa seluruh riwayat panjang.
+
+Summary mana yang dipakai model?
+
+Penjelasan:
+Model tetap memakai `summary` terbaru sebagai context utama.
+Selain itu, beberapa ringkasan lama dari `summary_history` juga bisa ikut dimasukkan ke prompt kalau dibutuhkan.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:31
+ai-research-template-v2.1/app/services/analyze_query_service.py:202
+ai-research-template-v2.1/app/services/generate_answer_service.py:40
+ai-research-template-v2.1/app/services/generate_answer_service.py:135
+ai-research-template-v2.1/app/services/generate_answer_service.py:189
+
+Contoh praktik:
+Kalau user bertanya lanjutan setelah beberapa kali summarizer jalan, model tetap melihat ringkasan aktif terbaru dulu. Tapi kalau perlu, ia juga masih bisa melihat beberapa summary lama yang disimpan di history.
+
+Kesimpulan Singkat
+
+Kalau mau dibayangkan dengan sederhana:
+`messages` = buku catatan chat
+`manage_messages` = petugas yang mengatur isi buku
+`append` = tambah catatan baru
+`remove` = buang catatan lama
+`replace` = ganti satu catatan lama
+`combine` = gabung banyak catatan jadi satu
+`summary` = ringkasan hasil AI untuk chat lama
+`summary_history` = tempat menyimpan ringkasan-ringkasan lama
+
+Yang paling sering terjadi sekarang dalam praktik:
+node-node utama menambah catatan ke `messages`
+summarizer meringkas chat lama ke `summary`
+summary lama dipindahkan ke `summary_history`
+setelah itu message lama dihapus dari `messages`
+
+Catatan Tambahan dari Diskusi
+
+1. Jadi berapa token yang saya summary?
+Penjelasan:
+Kalau yang dimaksud adalah kapan summary mulai jalan, batas yang dipakai sekarang adalah:
+`total_input_tokens > 1000`
+atau `total_output_tokens > 1000`
+
+Jadi angka `1000` ini bukan jumlah token isi ringkasan akhir, tetapi batas kapan sistem memutuskan bahwa percakapan sudah cukup panjang untuk diringkas.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/summarizer_service.py:24
+ai-research-template-v2.1/app/services/summarizer_service.py:25
+ai-research-template-v2.1/app/services/summarizer_service.py:74
+
+Contoh praktik:
+Kalau akumulasi token input sudah `1105`, walaupun output baru `700`, summarizer tetap bisa jalan karena input sudah melewati batas.
+
+2. Berarti token max saya untuk input dan output itu 1000?
+Penjelasan:
+Tidak persis begitu. Angka `1000` di code sekarang bukan batas maksimum model, tetapi threshold internal untuk memicu summarizer.
+
+Artinya:
+model masih bisa punya context window jauh lebih besar dari 1000 token
+tetapi sistem Anda memilih mulai merangkum percakapan lebih awal, yaitu saat input atau output akumulatif sudah lewat 1000
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/summarizer_service.py:24
+ai-research-template-v2.1/app/services/summarizer_service.py:25
+ai-research-template-v2.1/app/services/summarizer_service.py:63
+
+Contoh praktik:
+Kalau model Anda sebenarnya sanggup menangani context yang besar, sistem tetap bisa memilih merangkum lebih cepat supaya riwayat chat tidak terus membengkak.
+
+3. Darimana kita tahu tokennya bisa dihitung?
+Penjelasan:
+Token di sini tidak dihitung manual dari jumlah kata atau karakter. Sistem membaca metadata token yang dikembalikan oleh response model.
+
+Kalau provider mengirim metadata token, fungsi `extract_token_usage()` akan membacanya. Kalau metadata tidak ada, sistem fallback ke `0`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/utils/token_tracker.py:19
+ai-research-template-v2.1/app/utils/token_tracker.py:33
+ai-research-template-v2.1/app/utils/token_tracker.py:50
+ai-research-template-v2.1/app/utils/token_tracker.py:77
+
+Contoh praktik:
+Untuk provider seperti Ollama, code mencoba membaca angka token dari `response_metadata`, misalnya `prompt_eval_count` dan `eval_count`.
+
+4. `extract_token_usage()` dipakai di mana?
+Penjelasan:
+Fungsi ini dipakai di semua service yang melakukan call ke model, supaya token dari tiap call bisa ditambahkan ke state.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:23
+ai-research-template-v2.1/app/services/analyze_query_service.py:273
+ai-research-template-v2.1/app/services/generate_answer_service.py:15
+ai-research-template-v2.1/app/services/generate_answer_service.py:156
+ai-research-template-v2.1/app/services/generate_answer_service.py:197
+ai-research-template-v2.1/app/services/summarizer_service.py:23
+ai-research-template-v2.1/app/services/summarizer_service.py:161
+
+Contoh praktik:
+`analyze_query` menambah token dari proses analisis pertanyaan
+`generate_answer` menambah token dari proses menjawab
+`summarizer` menambah token dari proses merangkum
+
+Catatan kecil:
+Di docstring `summarizer_service.py` masih ada tulisan default `3000`, tetapi code aktif sekarang memakai default `1000`. Jadi kalau ada kebingungan antara 1000 dan 3000, yang perlu diikuti adalah angka di konstanta code, bukan kalimat lama di komentar.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/summarizer_service.py:24
+ai-research-template-v2.1/app/services/summarizer_service.py:25
+ai-research-template-v2.1/app/services/summarizer_service.py:58
+
+5. Kenapa `needs_data` bisa `false` padahal `collection` tetap `hospital`?
+Penjelasan:
+Ini bisa terjadi kalau topik pertanyaannya memang masih tentang rumah sakit, tetapi jawabannya sebenarnya sudah ada di context yang dibawa model, terutama dari `summary` atau history percakapan terbaru.
+
+Jadi logikanya bukan:
+`needs_data=false` berarti topiknya bukan hospital.
+
+Tetapi:
+`needs_data=false` berarti sistem menilai tidak perlu ambil data baru lagi dari retrieval, karena jawabannya sudah cukup dari context yang sudah ada.
+
+Makanya kondisi seperti ini valid:
+`collection="hospital"`
+`needs_data=false`
+
+Artinya:
+- topiknya tetap rumah sakit
+- tetapi sistem tidak perlu retrieval lagi
+
+Implementasi kode per kata penting:
+
+`needs_data = false`
+Penjelasan:
+Di prompt analyzer memang ada aturan bahwa kalau jawaban sudah ada di conversation history, maka model boleh mengembalikan `needs_data=false`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:71
+ai-research-template-v2.1/app/services/analyze_query_service.py:243
+ai-research-template-v2.1/app/services/analyze_query_service.py:294
+
+`collection = "hospital"`
+Penjelasan:
+Walaupun `needs_data=false`, `collection` tetap boleh berisi topik pertanyaan. Jadi `collection` di sini berarti topik, bukan tanda wajib retrieval.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:78
+ai-research-template-v2.1/app/services/analyze_query_service.py:295
+
+`summary`
+Penjelasan:
+Summary aktif ikut dimasukkan ke prompt analyzer. Jadi kalau jawaban lama sudah diringkas ke `summary`, model masih bisa memakainya untuk menjawab tanpa retrieval baru.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:238
+ai-research-template-v2.1/app/services/analyze_query_service.py:245
+
+`summary_history`
+Penjelasan:
+Kalau ada beberapa ringkasan lama, semuanya juga bisa ikut dibaca oleh analyzer sebagai context tambahan.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:239
+ai-research-template-v2.1/app/services/analyze_query_service.py:246
+
+`conversation_history`
+Penjelasan:
+Selain summary, analyzer juga membaca riwayat chat terbaru dari `messages`. Jadi jawaban bisa ditemukan dari history walaupun tidak ada retrieval baru.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:237
+ai-research-template-v2.1/app/services/analyze_query_service.py:247
+
+`instant_response`
+Penjelasan:
+Kalau analyzer sudah merasa jawabannya cukup dari context, dia bisa langsung mengisi `instant_response`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/analyze_query_service.py:257
+ai-research-template-v2.1/app/services/analyze_query_service.py:299
+
+`langsung ke generate_answer`
+Penjelasan:
+Setelah analyzer mengembalikan `needs_data=false`, controller tidak mengirim flow ke retrieval. Flow langsung diarahkan ke `generate_answer`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/controllers/ChatbotController.py:228
+ai-research-template-v2.1/app/controllers/ChatbotController.py:238
+
+`instant_response_cached`
+Penjelasan:
+Kalau `instant_response` sudah terisi dari analyzer, dan `collection` bukan `null`, maka `generate_answer` cukup memakai jawaban itu apa adanya. Karena itu mode akhirnya bisa `instant_response_cached`.
+
+Implementasi kode:
+ai-research-template-v2.1/app/services/generate_answer_service.py:167
+ai-research-template-v2.1/app/services/generate_answer_service.py:209
+
+Contoh praktik:
+Turn sebelumnya user sudah bertanya:
+`berapa total rumah sakit siloam di indonesia`
+
+Lalu jawabannya sudah tersimpan di state, misalnya di history atau sudah ikut masuk ke `summary`.
+
+Setelah itu user bertanya lagi dengan typo kecil:
+`berapa total rumah sakit siloam di indonesi`
+
+Di `analyze_query_service.py`, model analisis membaca:
+- `conversation_history`
+- `summary`
+- `summary_history`
+
+Kalau dari context itu jawaban sudah ketemu, model boleh mengembalikan:
+- `needs_data = false`
+- `collection = "hospital"`
+- `instant_response = "Siloam Hospitals memiliki total 40 rumah sakit ..."`
+
+Lalu di `ChatbotController.py`, karena `needs_data=false`, flow langsung masuk ke `generate_answer`, bukan ke retrieval.
+
+Di `generate_answer_service.py`, kalau `instant_response` sudah ada dan `collection` bukan `null`, node ini tidak perlu call model direct lagi. Karena itu mode yang muncul bisa:
+`instant_response_cached`
+
+Itulah kenapa di state bisa terlihat seperti ini:
+`needs_data=false`
+`collection="hospital"`
+`model_mode="instant_response_cached"`
+
+Jadi titik code yang paling penting untuk memahami perilaku ini ada di dua tempat:
+
+1. `analyze_query_service.py`
+Di sini model analisis diberi tahu bahwa kalau jawaban sudah ada di conversation history, maka `needs_data` boleh `false`, walaupun topiknya tetap doctor / hospital / faq.
+
+2. `ChatbotController.py` + `generate_answer_service.py`
+Di sini flow diarahkan langsung ke `generate_answer`, dan kalau `instant_response` sudah siap dari hasil analisis, jawaban bisa langsung dipakai tanpa retrieval baru.

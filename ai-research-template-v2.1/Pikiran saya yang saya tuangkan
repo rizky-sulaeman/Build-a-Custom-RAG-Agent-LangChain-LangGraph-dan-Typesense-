@@ -1,0 +1,350 @@
+Alur Besar Dalam Request
+1. Graph dimulai dari analyze_query di ai-research-template-v2.1\app\controllers\ChatbotController.py:297.
+
+2. analyze_query menambahkan dua message ke state:
+HumanMessage(content=user_text)
+AIMessage(content=log_content)
+Lihat ai-research-template-v2.1\app\services\analyze_query_service.py:273.
+
+3. Jika needs_data=False, graph masuk ke instant_response_node.
+Node ini menambahkan:
+jawaban AI yang asli
+log internal [InstantResponse] ...
+Lihat ai-research-template-v2.1\app\services\instant_response_service.py:46.
+
+4. Jika needs_data=True (route_after_analyze ai-research-template-v2.1\app\controllers\ChatbotController.py:206), graph masuk ke retrieval flow:
+faq_node atau doctor_node atau hospital_node ai-research-template-v2.1\app\controllers\ChatbotController.py:164
+lalu merge_node ai-research-template-v2.1\app\controllers\ChatbotController.py:260
+lalu generate_answer (generate_answer_service.py.137)
+Semua node itu juga menambahkan message log \ answer ke messages.
+
+5. Setelah instant_response_node atau generate_answer, graph mengecek 
+check_should_summarize.Lihat 
+ai-research-template-v2.1/app/controllers/ChatbotController.py:307 dan :326.
+
+6. Kalau token melewati threshold, summarize_node berjalan.
+Di sinilah ada operasi non-append yang benar-benar dipakai saat ini adalah remove.
+Lihat ai-research-template-v2.1/app/services/summarizer_service.py:179.
+
+7. Jadi manage_messages dipanggil berkali-kali sepanjang graph,
+ setiap kali ada node yang me-return key messages.
+ 
+
+
+Digunakan sebagai:
+
+Annotated[List[Any], manage_messages]
+
+Artinya messages disimpan sebagai sebuah list, dan setiap perubahan pada list tersebut akan diproses oleh  bernama manage_messages.
+
+Mekanisme Dasarnya
+
+Setiap node yang mengembalikan data seperti {"messages": ...} tidak langsung menimpa isi state sebelumnya.
+Update tersebut akan diproses dulu oleh .
+
+LangGraph kemudian memanggil fungsi:
+
+manage_messages(left, right)
+
+left adalah isi state["messages"] yang sudah ada sebelumnya.
+
+right adalah pesan baru yang dikembalikan oleh node yang baru saja selesai dijalankan.
+
+akan menentukan apa yang harus dilakukan terhadap update tersebut, misalnya:
+menambahkan pesan baru (append)
+menghapus pesan lama (remove)
+mengganti pesan tertentu (replace)
+menggabungkan beberapa pesan menjadi satu (combine)
+
+Isi dari messages
+state["messages"] berisi riwayat percakapan, misalnya:
+pesan dari user
+respon dari AI
+informasi internal dari node
+Contoh ketika needs_data=True:
+[
+HumanMessage(content="dokter jantung di siloam semanggi ada siapa"),
+AIMessage(content="[AnalyzeQuery] needs_data=True | collection=doctor"),
+AIMessage(content="[Doctor] hits=10"),
+AIMessage(content="Generated Knowledge: ... Final Answer: ..."),
+AIMessage(content="[GenerateAnswer] mode=retrieval | collection=doctor | query=dokter jantung di siloam semanggi ada siapa"),
+]
+
+Cara Memahami left dan right
+Bayangkan state["messages"] seperti sebuah kotak mainan.
+Di dalam kotak itu sudah ada beberapa mainan.
+left = isi kotak yang sudah ada sebelumnya
+right = mainan baru yang dibawa oleh node
+Contoh sederhana:
+
+left = ["bola merah", "mobil biru"]
+right = ["robot kuning"]
+
+Jika operasinya append, hasil akhirnya:
+["bola merah", "mobil biru", "robot kuning"]
+
+Contoh dalam Chatbot
+Misalnya percakapan lama:
+left = [
+HumanMessage(content="Halo"),
+AIMessage(content="Hai, ada yang bisa saya bantu?")
+]
+Lalu node analyze_query selesai dan mengembalikan:
+right = [
+HumanMessage(content="Dokter jantung di Siloam Semanggi ada siapa?"),
+AIMessage(content="[AnalyzeQuery] needs_data=True | collection=doctor")
+]
+
+Setelah digabung, hasilnya menjadi:
+[
+HumanMessage(content="Halo"),
+AIMessage(content="Hai, ada yang bisa saya bantu?"),
+HumanMessage(content="Dokter jantung di Siloam Semanggi ada siapa?"),
+AIMessage(content="[AnalyzeQuery] needs_data=True | collection=doctor")
+]
+
+Kenapa Harus Dibagi left dan right?
+Sistem perlu tahu dua hal:
+data apa yang sudah ada sebelumnya
+data apa yang baru ditambahkan sekarang
+Dengan begitu sistem bisa menentukan:
+apakah data baru harus ditambahkan
+apakah data lama harus diganti
+apakah ada bagian yang perlu dihapus
+
+Contoh Operasi 
+
+Agar lebih mudah dipahami, bayangkan state["messages"] seperti buku catatan percakapan chatbot.
+
+Setiap kali ada kejadian baru, chatbot menulis sesuatu di buku tersebut.
+ manage_messages bertugas mengatur isi buku itu.
+
+Tugasnya bisa:
+menambah catatan baru
+menghapus catatan lama
+mengganti catatan yang salah
+merangkum beberapa catatan menjadi satu
+
+1. Append (menambah pesan baru)
+Contoh kasus: user bertanya tentang dokter.
+"Dokter jantung di Siloam Semanggi ada siapa?"
+
+Jika sebelumnya belum ada percakapan, maka pesan baru langsung ditambahkan ke dalam list.
+
+2. Remove (menghapus pesan lama)
+
+Bayangkan user sudah banyak bertanya:
+dokter jantung
+dokter saraf
+dokter anak
+jadwal dokter
+lokasi dokter
+Percakapan menjadi terlalu panjang.
+Kemudian sistem membuat ringkasan dan menghapus sebagian pesan lama.
+Contoh:
+
+right = [
+MessageOp(op="remove", indices=[0,1,2,3])
+]
+
+membaca ini sebagai perintah untuk menghapus pesan tertentu.
+
+Artinya beberapa pesan lama akan dibuang dari riwayat.
+
+3. Replace (mengganti pesan yang salah)
+
+Misalnya di riwayat percakapan ada jawaban yang salah:
+[
+HumanMessage(content="Lokasi Siloam Semanggi di mana?"),
+AIMessage(content="Alamat lama yang salah")
+]
+Lalu sistem ingin mengganti jawaban tersebut:
+
+right = [
+MessageOp(
+op="replace",
+index=1,
+message=AIMessage(content="Alamat yang benar")
+)
+]
+
+Hasil akhirnya:
+[
+HumanMessage(content="Lokasi Siloam Semanggi di mana?"),
+AIMessage(content="Alamat yang benar")
+]
+
+Siapa yang menentukan replace?
+
+AI tidak otomatis memilih replace
+ juga tidak menebak sendiri
+Perintah replace biasanya ditentukan oleh developer melalui node atau service yang mengembalikan MessageOp.
+
+Combine (menggabungkan beberapa pesan)
+Misalnya ada banyak pertanyaan FAQ:
+Apa itu MRI?
+Apakah ada ICU?
+Bisa pakai BPJS?
+Jam operasional berapa?
+Percakapan lama:
+
+[
+HumanMessage(content="Apa itu MRI?"),
+AIMessage(content="MRI adalah ..."),
+HumanMessage(content="Apakah ada ICU?"),
+AIMessage(content="Ada ICU di ..."),
+HumanMessage(content="Bisa pakai BPJS?"),
+AIMessage(content="Beberapa layanan menerima ...")
+]
+
+Kemudian sistem ingin membuat ringkasan dari percakapan tersebut.
+
+right = [
+MessageOp(
+op="combine",
+indices=[0,1,2,3,4,5],
+message=AIMessage(content="Ringkasan percakapan FAQ sebelumnya")
+)
+]
+
+ akan:
+
+menghapus pesan lama
+
+menggantinya dengan satu pesan ringkasan
+
+Hasilnya:
+
+[
+AIMessage(content="Ringkasan percakapan FAQ sebelumnya")
+]
+
+Pertnyaan baru : Fungsi remove buat apa ?
+
+Yang dilakukan remove
+Di message_manager.py, mode remove hanya:
+
+menerima daftar index
+menghapus message pada index itu dari messages
+Secara logika, baris ini yang bekerja:
+
+remove_set = set(op.indices)
+messages = [m for i, m in enumerate(messages) if i not in remove_set]
+
+Artinya:
+
+index yang ada di op.indices dibuang
+sisanya dipertahankan
+Jadi remove itu hanya: hapus.
+
+Kalau "menggabungkan", siapa yang melakukannya?
+Yang menggabungkan/ringkas bukan remove, tetapi summarizer_service.
+
+Flow-nya sekarang seperti ini:
+
+1. summarizer_service mengambil beberapa message lama
+2. message lama itu diubah jadi text
+3. text itu dikirim ke LLM summarizer
+4. hasil ringkasan disimpan ke field state: summary
+5. setelah ringkasan sudah jadi, barulah message lama dihapus pakai MessageOp(op="remove", ...)
+
+Jadi urutannya adalah:
+
+1. diringkas dulu oleh AI
+2. hasil ringkasan disimpan di state["summary"]
+3. baru message lama di-remove
+
+Pertanyaan : Jadi kapan AI melalkukan ringkas?
+
+1. AI melakukan ringkas saat summarize_node dijalankan.
+
+2. Dan summarize_node dijalankan hanya kalau pengecekan check_should_summarize(state) mengatakan: token sudah melewati batas.
+
+3. Urutan sederhananya
+
+User bertanya
+a. Graph berjalan seperti biasa
+b. analyze_query
+c. lalu generate_answer atau retrieval flow
+d. Setelah jawaban selesai dibuat, sistem cek:
+e. total_input_tokens
+f. total_output_tokens
+g. Kalau salah satu melewati threshold
+h. AI summarizer dipanggil
+i. percakapan lama diringkas
+j. Setelah ringkasan jadi
+k. hasil ringkasan disimpan ke summary
+l. message lama dihapus dengan remove
+
+Jadi jawabannya:
+AI melakukan ringkas di akhir turn, setelah response utama sudah selesai dibuat, bukan di awal.
+
+Letak kodenya
+Pengecekan kapan summarizer jalan ada di:
+summarizer_service.py
+def check_should_summarize(state: RAGState) -> str:
+
+Logikanya:
+
+should_summarize = (
+    total_input > INPUT_TOKEN_THRESHOLD
+    or total_output > OUTPUT_TOKEN_THRESHOLD
+)
+
+Kalau True, return:
+"summarize_node"
+
+Kalau tidak, return:
+"__end__"
+
+Di graph, kapan diceknya?
+Setelah generate_answer, graph mengecek summarizer.
+
+Di ChatbotController.py ada bagian:
+
+workflow.add_conditional_edges(
+    "generate_answer", check_should_summarize,
+    {
+        "summarize_node": "summarize_node",
+        "__end__": END,
+    },
+)
+
+Artinya:
+
+selesai generate_answer
+lalu cek threshold token
+kalau sudah besar -> masuk summarize_node
+kalau belum -> selesai
+Apa yang diringkas oleh AI?
+AI summarizer tidak langsung merangkum semua isi state.
+
+Dia merangkum message lama tertentu dari messages.
+
+Di summarizer_service.py:
+
+ambil messages
+sisakan 2 message terbaru
+bagian lama diubah jadi text
+text itu dikirim ke model summarizer
+Contoh potongannya:
+
+messages = state.get("messages", [])
+keep_recent = 2
+summarize_end = len(messages) - keep_recent
+messages_to_summarize = messages[last_idx:summarize_end]
+
+ontoh sederhana
+AI membuat summary, misalnya:
+Misalnya sebelumnya messages berisi:
+[
+    "User: dokter jantung ada siapa?",
+    "AI: ada dr A, dr B",
+    "User: lokasi Siloam Semanggi di mana?",
+    "AI: di Jakarta Selatan",
+    "User: BPJS bisa?"
+]
+
+summary = "Sebelumnya user bertanya dokter jantung di Siloam Semanggi, lokasi rumah sakit, dan BPJS."
+
+Setelah itu remove menghapus message lama tertentu berdasarkan index yang sudah diringkas
